@@ -12,7 +12,7 @@ class ConfigParams {
   @BeanProperty var clusterURL: String = null
 } 
 ```
-Then you can read the yalm file and generate a ConfigParams Object with this information:
+Then you can read the yalm file and generate a ```ConfigParams``` Object with this information:
 
 ```scala
 import org.yaml.snakeyaml.Yaml
