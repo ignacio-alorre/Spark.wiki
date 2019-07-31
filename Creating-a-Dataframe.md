@@ -3,7 +3,7 @@ Script to generate a new Dataframe
 ```scala
 import org.apache.spark.sql.SparkSession
 
-object SparkDataframeTest extends  App{
+object SparkDataframeTest extends App{
 
   val spark = SparkSession
     .builder()
