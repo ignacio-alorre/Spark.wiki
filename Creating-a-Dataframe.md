@@ -21,7 +21,7 @@ object SparkDataframeTest extends App{
     (5, "Arthur"),
     (6, "Trevor"),
     (7, "Franklin"),
-    (8, "Michel")
+    (8, "Michael")
   ).toDF("id", "name")
 
   someDF.show
