@@ -2,9 +2,9 @@ A ```DataFrame``` is a Dataset organized into named columns. It is conceptually 
 
 ```DataFrames``` can be constructed from a wide array of sources such as: structured data files, tables in Hive, external databases, or existing RDDs. The DataFrame API is available in Scala, Java, Python, and R. 
 
-In Scala and Java, a ```DataFrame``` is represented by a Dataset of Rows. In the Scala API, DataFrame is simply a type alias of Dataset[Row]. While, in Java API, users need to use Dataset<Row> to represent a DataFrame.
+In Scala and Java, a ```DataFrame``` is represented by a Dataset of Rows. In the Scala API, DataFrame is simply a type alias of ```Dataset[Row]```. While, in Java API, users need to use Dataset<Row> to represent a DataFrame.
 
-First step is to generate a Spark Session
+First step is to generate a **Spark Session**
 
 ```scala
 import org.apache.spark.sql.SparkSession
@@ -23,10 +23,10 @@ object SparkDataframeTest extends App{
 ```
 
 
-**Script to generate a new Dataframe from a given sequence**
+**1- Creating a new Dataframe from a given sequence**
 
 ```scala
-  val someDF = Seq(
+  val namesDF = Seq(
     (1, "Roger"),
     (2, "Jon"),
     (3, "Robert"),
@@ -37,7 +37,7 @@ object SparkDataframeTest extends App{
     (8, "Michael")
   ).toDF("id", "name")
 
-someDF.show
+namesDF.show
 
 // Output
 
@@ -56,8 +56,42 @@ someDF.show
 
 ```
 
-**Creating a DataFrame from a json file**
+**2- Creating a DataFrame from a json file**
 
 ```scala
-val newDF = spark.read.json("examples/src/main/resources/people.json")
+val jsonDF = spark.read.json("examples/src/main/resources/people.json")
+```
+
+
+### Untyped Dataframe Operations
+
+**Printing the Dataframe Schema**
+
+```scala
+namesDF .printSchema()
+
+//Output
+root
+ |-- id: integer (nullable = false)
+ |-- name: string (nullable = true)
+```
+
+### Running SQL Queries into a DataFrame
+
+```scala
+// Register the DataFrame as a SQL temporary view
+namesDF.createOrReplaceTempView("names")
+
+val sqlDF = spark.sql("SELECT * FROM names where id > 4")
+sqlDF.show()
+
+// Online
++---+--------+
+| id|    name|
++---+--------+
+|  5|  Arthur|
+|  6|  Trevor|
+|  7|Franklin|
+|  8| Michael|
++---+--------+
 ```
