@@ -1,10 +1,13 @@
+Script to generate a new Dataframe
+
+```scala
 import org.apache.spark.sql.SparkSession
 
 object SparkDataframeTest extends  App{
 
   val spark = SparkSession
     .builder()
-    .appName("Inventory Creation")
+    .appName("Dummy Script")
     .config("spark.master", "local")
     .getOrCreate()
 
@@ -24,3 +27,4 @@ object SparkDataframeTest extends  App{
   someDF.show
 
 }
+```
