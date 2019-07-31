@@ -1,0 +1,26 @@
+import org.apache.spark.sql.SparkSession
+
+object SparkDataframeTest extends  App{
+
+  val spark = SparkSession
+    .builder()
+    .appName("Inventory Creation")
+    .config("spark.master", "local")
+    .getOrCreate()
+
+  import spark.implicits._
+
+  val someDF = Seq(
+    (1, "Roger"),
+    (2, "Jon"),
+    (3, "Robert"),
+    (4, "Ned"),
+    (5, "Arthur"),
+    (6, "Trevor"),
+    (7, "Franklin"),
+    (8, "Michel")
+  ).toDF("id", "name")
+
+  someDF.show
+
+}
