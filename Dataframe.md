@@ -76,6 +76,26 @@ root
  |-- name: string (nullable = true)
 ```
 
+**Selecting one column from the DataFrame**
+
+```scala
+namesDF.select("name").show
+
+// Output
++--------+
+|    name|
++--------+
+|   Roger|
+|     Jon|
+|  Robert|
+|     Ned|
+|  Arthur|
+|  Trevor|
+|Franklin|
+| Michael|
++--------+
+```
+
 ### Running SQL Queries into a DataFrame
 
 ```scala
