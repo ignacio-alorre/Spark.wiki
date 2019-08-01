@@ -44,13 +44,13 @@ We can still access the spark's configurations using spark session the same way
 val mConf = spark.conf
 ```
 
-**Why do I need Spark session when I already have Spark context?**
+### Why do I need Spark session when I already have Spark context?
 
 * The session unifies all the different contexts in spark, avoiding the developer to worry about different contexts.
 
 * In the case multiple users access the same notebook environment which share spark context, but we need the users share spark context having isolated environment. Before Spark 2.0, the solution was to create multiple spark contexts per isolated environments, which is an expensive operation. Spark session addresses this issue. **Note**: We can still have multiple spark contexts by setting ```spark.driver.allowMultipleContexts``` to true. But this is not encouraged.
 
-**How do I create multiple sessions?**
+### How do I create multiple sessions?
 
 It is possible to generate a new spark session like follows:
 
@@ -90,7 +90,7 @@ scala>   session2.conf.get("spark.sql.crossJoin.enabled")
 res25: String = false
 ```
 
-**Get/Set Configurations**
+### Get/Set Configurations
 
 It is possible to modify the session configuration like:
 
