@@ -1,3 +1,5 @@
+### Creating a Spark Session
+
 Spark session is a unified **entry point** of a spark application from Spark 2.0. It provides a way to interact with various spark’s functionality with **less number of constructs**. Instead of having a spark context, hive context, SQL context... now all of it is encapsulated in a Spark session.
 
 **Before** Spark 2.0, **Spark Context** was the **entry point** of any spark application and used **to access all spark features** and **needed a sparkConf** which had all the **cluster configs and parameters** to create a Spark Context object. We could primarily create just RDDs using Spark Context and we had to create specific spark contexts for any other spark interactions. For SQL SQLContext, hive HiveContext, streaming Streaming Application. 
