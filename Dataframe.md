@@ -26,33 +26,36 @@ object SparkDataframeTest extends App{
 **1- Creating a new Dataframe from a given sequence**
 
 ```scala
+  import spark.implicits._ 
+
   val namesDF = Seq(
-    (1, "Roger"),
-    (2, "Jon"),
-    (3, "Robert"),
-    (4, "Ned"),
-    (5, "Arthur"),
-    (6, "Trevor"),
-    (7, "Franklin"),
-    (8, "Michael")
-  ).toDF("id", "name")
+    (1, "Roger", 22),
+    (2, "Jon", 22),
+    (3, "Robert", 48),
+    (4, "Ned", 48),
+    (5, "Arthur", 36),
+    (6, "Trevor", 32),
+    (7, "Franklin", 22),
+    (8, "Michael", 36)
+  ).toDF("id", "name", "age")
 
 namesDF.show
 
 // Output
+namesDF.show
 
-+---+--------+
-| id|    name|
-+---+--------+
-|  1|   Roger|
-|  2|     Jon|
-|  3|  Robert|
-|  4|     Ned|
-|  5|  Arthur|
-|  6|  Trevor|
-|  7|Franklin|
-|  8|  Michel|
-+---+--------+
++---+--------+---+
+| id|    name|age|
++---+--------+---+
+|  1|   Roger| 22|
+|  2|     Jon| 22|
+|  3|  Robert| 48|
+|  4|     Ned| 48|
+|  5|  Arthur| 36|
+|  6|  Trevor| 32|
+|  7|Franklin| 22|
+|  8| Michael| 36|
++---+--------+---+
 
 ```
 
@@ -68,12 +71,13 @@ val jsonDF = spark.read.json("examples/src/main/resources/people.json")
 **Printing the Dataframe Schema**
 
 ```scala
-namesDF .printSchema()
+namesDF.printSchema()
 
 //Output
 root
  |-- id: integer (nullable = false)
  |-- name: string (nullable = true)
+ |-- age: integer (nullable = true)
 ```
 
 **Selecting one column from the DataFrame**
