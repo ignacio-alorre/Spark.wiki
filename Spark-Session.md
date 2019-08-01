@@ -74,6 +74,36 @@ scala> session2.sparkContext
 res27: org.apache.spark.SparkContext = org.apache.spark.SparkContext@715fceaf
 ```
 
+Also, we can verify that the **spark session** gives a **unified view of** all the **contexts** and **isolation** of **configuration and environment**. 
+
+We can directly query without creating a SQL Context like we used and run the queries similarly. **Let’s say we have a table called ```people_session1```** .This table **will be only visible in the session spark** . 
+
+Now let's imagine we created a **new session session2**.These **tables won’t be visible** for when we try to access them and also we can **create another table** with the same name **without affecting** the **table in spark session**.
+
+This **isolation** is for the configurations as well. Both sessions can have their own configs.
+
+```scala
+scala> spark.conf.get("spark.sql.crossJoin.enabled")
+res21: String = true
+
+scala>   session2.conf.get("spark.sql.crossJoin.enabled")
+res25: String = false
+```
+
+**Get/Set Configurations**
+
+It is possible to modify the session configuration like:
+
+```scala
+scala> spark.conf.get("spark.sql.crossJoin.enabled")
+res4: String = false
+
+scala> spark.conf.set("spark.sql.crossJoin.enabled", "true")
+
+scala> spark.conf.get("spark.sql.crossJoin.enabled")
+res6: String = true
+```
+
 
 Sources:
 * https://spark.apache.org/docs/2.1.1/programming-guide.html
