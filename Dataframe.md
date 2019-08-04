@@ -110,12 +110,12 @@ val sqlDF = spark.sql("SELECT * FROM names where id > 4")
 sqlDF.show()
 
 // Online
-+---+--------+
-| id|    name|
-+---+--------+
-|  5|  Arthur|
-|  6|  Trevor|
-|  7|Franklin|
-|  8| Michael|
-+---+--------+
++---+--------+---+
+| id|    name|age|
++---+--------+---+
+|  5|  Arthur| 36|
+|  6|  Trevor| 32|
+|  7|Franklin| 22|
+|  8| Michael| 36|
++---+--------+---+
 ```
