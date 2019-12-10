@@ -11,7 +11,8 @@
 
 **Spark Eco-System**
 
-<img src="ignacio-alorre/Spark/blob/master/_img/tutorial/sparkEco.png" alt="sparkEco" width="500"/>
+<img src="/ignacio-alorre/Spark/blob/master/_img/tutorial/sparkEco.png" alt="sparkEco" width="500"/>
+
 
 
 
