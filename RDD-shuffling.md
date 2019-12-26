@@ -30,13 +30,14 @@ To organize data for the shuffle, Spark generates sets of tasks - map tasks to o
 
 **Scenario:** Data consists of 167 csv files, with a size of 6.5GB. The Data will be processed using two node cluster, each with 4GB of Ram and 3 CPUs. We want to separate the data into two sets: Weekends and Weekdays.
 
-**How Spark moves data around the cluster**
+This means that Spark is unable to hold the entire dataset in-memory at once and therefore must write data to a driver, or pass it across the network.
 
-Spark is unable to hold the entire dataset in-memory at once and therefore must write data to a driver, or pass it across the network.
+## **<u>In Theory</u>**
 
-**<u>In Theory</u>**
+**Partitioning*
 
-**<u>In Practice</u>**
+
+## **<u>In Practice</u>**
 
 **Sources**
 
