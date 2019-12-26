@@ -22,14 +22,21 @@ The Shuffle is an expensive operation since it involves:
 * Data serialization
 * Network I/O
 
-To organize data for the shuffle, Spark generates sets of tasks - map tasks to organize the data, and a set of reduce tasks to aggregate it. This nomenclature comes from MapReduce and does not directly relate to Spark’s map and reduce operations.
+Certain shuffle operations can consume significant amounts of heap memory since they employ in-memory data structures to organize records before or after transferring them, for example reduceByKey and aggregateByKey. Besides **Shuffle** also **generates** a **large number of intermediate files on disk**
 
-Internally, results from individual map tasks are kept in memory until they can’t fit. Then, these are sorted based on the target partition and written to a single file. On the reduce side, tasks read the relevant sorted blocks.
+To organize data for the shuffle, Spark generates sets of tasks - map tasks to organize the data, and a set of reduce tasks to aggregate it. This nomenclature comes from MapReduce and does not directly relate to Spark’s map and reduce operations. Internally, results from individual map tasks are kept in memory until they can’t fit. Then, these are sorted based on the target partition and written to a single file. On the reduce side, tasks read the relevant sorted blocks.
 
-Certain shuffle operations can consume significant amounts of heap memory since they employ in-memory data structures to organize records before or after transferring them. Specifically, reduceByKey and aggregateByKey create these structures on the map side, and 'ByKey operations generate these on the reduce side. When data does not fit in memory Spark will spill these tables to disk, incurring the additional overhead of disk I/O and increased garbage collection.
+###Example*
 
-**Shuffle** also **generates** a **large number of intermediate files on disk**. As of Spark 1.3, these files are preserved until the corresponding RDDs are no longer used and are garbage collected. This is done so the shuffle files don’t need to be re-created if the lineage is re-computed. Garbage collection may happen only after a long period of time, if the application retains references to these RDDs or if GC does not kick in frequently. This means that long-running Spark jobs may consume a large amount of disk space. The temporary storage directory is specified by the spark.local.dir configuration parameter when configuring the Spark context.
+**Scenario:** Data consists of 167 csv files, with a size of 6.5GB. The Data will be processed using two node cluster, each with 4GB of Ram and 3 CPUs. We want to separate the data into two sets: Weekends and Weekdays.
 
+**How Spark moves data around the cluster**
+
+Spark is unable to hold the entire dataset in-memory at once and therefore must write data to a driver, or pass it across the network.
+
+**<u>In Theory</u>**
+
+**<u>In Practice</u>**
 
 **Sources**
 
