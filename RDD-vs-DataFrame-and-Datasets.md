@@ -30,9 +30,62 @@ Consider static-typing and runtime safety as spectrum, with SQL least restrictiv
 
 At the far end of the spectrum is Dataset, most restrictive. Since Dataset APIs are all expressed as lambda functions and JVM typed objects, any mismatch of typed-parameters will be detected at compile time. Also, you analysis error can be tected at compile time too, when using Datasets, hence saving developer-time and costs.
 
-<img src="/ignacio-alorre/Spark/blob/master/_img/rdd/sql-vs-dataframes-vs-datasets-type-safety-spectrum.png" alt="img1" width="300"/>
+<img src="/ignacio-alorre/Spark/blob/master/_img/rdd/sql-vs-dataframes-vs-datasets-type-safety-spectrum.png" alt="img1" width="650"/>
+
+*2. High-level abstraction and custom view into structured and semi-structured data*
+
+DataFrames as a collection of Datasets[Row] render a structured custom view into your semi-structured data. For instance, let's say you have a huge IoT device event dataset, expressed as JSON. Since JSON is a semi-structured format, it lends itself well to employing Dataset as collection of strongly typed-specific Dataset[DeviceIoTData]
+
+```scala
+{"device_id": 198164, "device_name": "sensor-pad-198164owomcJZ", "ip": "80.55.20.25", "cca2": "PL", "cca3": "POL", "cn": "Poland", "latitude": 53.080000, "longitude": 18.620000, "scale": "Celsius", "temp": 21, "humidity": 65, "battery_level": 8, "c02_level": 1408, "lcd": "red", "timestamp" :1458081226051}
+```
+
+You could express each JSON entry as DeviceIoTData, a custom object, with a Scala case class
+
+```scala
+case class DeviceIoTData (battery_level: Long, c02_level: Long, cca2: String, cca3: String, cn: String, device_id: Long, device_name: String, humidity: Long, ip: String, latitude: Double, lcd: String, longitude: Double, scale:String, temp: Long, timestamp: Long)
+```
+
+Next, we can read the data from a JSON file:
+
+```scala
+// read the json file and create the dataset from the 
+// case class DeviceIoTData
+// ds is now a collection of JVM Scala objects DeviceIoTData
+val ds = spark.read.json(“/databricks-public-datasets/data/iot/iot_devices.json”).as[DeviceIoTData]
+```
+Three things happen here under the hood in the code above:
+
+* Spark reads the JSON, infers the schema and creates a collection of DataFrames
+* At this point, Spark converts your data into DataFrame = Dataset[Row], a collection of generic Row object, since it does not know the exact type
+* Now, Spark converts the Dataset[Row] -> Dataset[DeviceIoTData] type-specific Scala JVM object, as dictated by the class DeviceIoTData.
 
 
+With Dataset[ElementType] typed objects, you seamlessly get both compile-time safety and custom view for strongly-typed JVM objects.
+
+*3. Ease-of-use of APIs with structure*
+Although structure may limit control in what your Spark program can do with data, it introduces rich semantics and an easy set of domain specific operations that can be expressed as high-level constructs. Most computations, however, can be accomplished with Dataset's high-level APIs. For example, it's much simpler to perform ```agg```, ```select```, ```sum```, ```avg```, ```map```. ```filter``` or ```groupBy``` operations by accessing a Dataset typed object's DeviceIoTData than using RDD rows' data fields.
+
+*4. Performance and Optimization*
+Along with all the above benefits, you cannot overlook the space efficiency and performance gains in using DataFrames and Dataset APIs for two reasons:
+
+* **1** DataFrame and Dataset APIs are built on top of the Spark SQL engine, it uses Catalyst to generate an optimized logical and physical query plan. Independently of the language (R/Python/Scala/Java), all relation type queries undergo the same code optimizer, providing the space and speed efficiency. Whereas the Dataset[T] typed API is optimized for data engineering tasks, the untyped Dataset[Row] is even faster and suitable for interactive analysis.
+
+* **2** Since Spark as a compiler understand your Dataset type JVM object, it maps your type-specific JVM object to Tungsten's internal memory representation using Encoders. As a result, Tungsten Encoders can efficiently serialize/deserialize JVM objects as well as generate compact bytecode that can execute at superior speeds.
+
+*When should I use DataFrames or Datasets?*
+
+* If you want rich semantics, high-level abstractions, and domain specific APIs, use DataFrame or Dataset
+* If your processing demands high-level expressions, filter, maps, aggregation, averages, sum, SQL queries, columnar access and use of lambda functions on semi-structured data, use DataFrame or Dataset.
+* If you want higher degree of type-safety at compile time, want typed JVM objects, take advantage of Catalyst optimization, and benefit from Tungsten's efficient code generation, use Dataset
+* If you want unification and simplication of APis acress Spark Libraries, use DataFrame or Dataset
+* If you are a Python user, use DataFrames and resort back to RDDs if you need more control
+
+**Bringing It All Together**
+
+In summation, the choice of when to use RDD or DataFrame and/or Dataset seems obvious. While the former offers you low-level functionality and control, the latter allows custom view and structure, offers high-level and domain specific operations, saves space, and executes at superior speeds.
+
+As we examined the lessons we learned from early releases of Spark—how to simplify Spark for developers, how to optimize and make it performant—we decided to elevate the low-level RDD APIs to a high-level abstraction as DataFrame and Dataset and to build this unified data abstraction across  libraries atop Catalyst optimizer and Tungsten.
 
 
 **Source**
