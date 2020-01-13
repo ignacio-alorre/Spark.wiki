@@ -13,11 +13,11 @@ An RDD is an immutable distributed collection of elements of your data, partitio
 * You may prefer RDD when order of execution is important (you can create your own planner rules with SQL, but it is much more effort) or you need low level control (like user defined Partitioners).
 * You need fine-grained control over the physical distribution of data (custom partitioning of data)
 
-**DataFrames**
+## DataFrames
 
 Like an RDD, a DataFrame is an immutable distributed collection of data. Unlike an RDD, data is organized into named columns, like a table in relational database. Designed to make large data sets processing even easier, DataFrame allows developers to impose a structure onto a distributed collection of data, allowing higher-level abstraction; it provides a domain specific language API to manipulate your distributed data.
 
-**Datasets**
+## Datasets
 
 Dataset takes on two distinct APIs characteristics:
 * A strongly-typed API
@@ -76,12 +76,12 @@ Along with all the above benefits, you cannot overlook the space efficiency and 
 *When should I use DataFrames or Datasets?*
 
 * If you want rich semantics, high-level abstractions, and domain specific APIs, use DataFrame or Dataset
-* If your processing demands high-level expressions, filter, maps, aggregation, averages, sum, SQL queries, columnar access and use of lambda functions on semi-structured data, use DataFrame or Dataset.
+* If your processing demands high-level expressions, ```filter```, ```maps```, ```aggregation```, ```averages```, ```sum```, SQL queries, columnar access and use of lambda functions on semi-structured data, use DataFrame or Dataset.
 * If you want higher degree of type-safety at compile time, want typed JVM objects, take advantage of Catalyst optimization, and benefit from Tungsten's efficient code generation, use Dataset
 * If you want unification and simplication of APis acress Spark Libraries, use DataFrame or Dataset
 * If you are a Python user, use DataFrames and resort back to RDDs if you need more control
 
-**Bringing It All Together**
+## Bringing It All Together
 
 In summation, the choice of when to use RDD or DataFrame and/or Dataset seems obvious. While the former offers you low-level functionality and control, the latter allows custom view and structure, offers high-level and domain specific operations, saves space, and executes at superior speeds.
 
