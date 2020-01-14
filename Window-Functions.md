@@ -46,6 +46,55 @@ The available ranking functions and analytic functions are summarised in the tab
 |                    | lag          | lag           |
 |                    | lead         | lead          |
 
+To use window functions, users need to mark the function to be used as a window functions by either:
+
+* Adding an *OVER* clause after a supported function in SQL, e.g ```avg(revenue) OVER ...```
+* Calling the over method on a supported function in the DataFrame API, e.g. ```rank().over()```
+
+Once a function is marked as a window function, the next key step is to define the **Window Specification** associated with this function. A window specification defines which rows are included in the frame associated with a given row. A window specification includes three parts:
+
+1. **Partitioning Specification**: Controls which rows will be in the same partition with the given row. Also, the user might want to make sure all rows having the same value for the category column are collected to the same machine before ordering and calculating the frame. If no partitioning specification is given, then all data must be collected to a single machine.
+
+2. **Ordering Specification**: Controls the way that rows in a partition are ordered, determining the position of the given row in its partition.
+
+3. **Frame Specification**: States which rows will be included in the frame for the current input row, based on their relative position to the current row. For example, "the three rows preceding the current row to the current row" describes a frame including the current input row and three rows appearing before the current row.
+
+In ```SQL```, the ```PARTITION BY``` and ```ORDER BY``` keywords are used to specify partitioning expressions for the partitioning specification, and ordering expressions for the ordering specification, respectively. The SQL syntax is shown below.
+
+```
+OVER (PARTITION BY ... ORDER BY ...)
+```
+
+In the DataFrame API, we provide utility functions to define a window specification:
+
+```
+val windowSpec = 
+  Window
+    .partitionBy(...)
+    .orderBy(...)
+```
+
+In addition to the ordering and partitioning, users need to define:
+* The start boundary of the frame
+* The end boundary of the frame
+* The type of frame
+
+There are 5 types of boundaries:
+* ```UNBOUNDED PRECEDING```
+* ```UNBOUNDED FOLLOWING```
+* ```CURRENT ROW```
+* ```<value> PRECEDING```
+* ```<value> FOLLOWING```
+
+UNBOUNDED PRECEDING and UNBOUNDED FOLLOWING represent the first row of the partition and the last row of the partition, respectively. For the other three types of boundaries, they specify the offset from the position of the current input row and their specific meanings are defined based on the type of the frame. 
+
+There are 2 types of frames:
+* ```ROW```
+* ```RANGE```
+
+**ROW frame**
+...
+
 **Source**
 
-* https://databricks.com/blog/2015/07/15/introducing-window-functions-in-spark-sql.html
+* https://databricks.com/blog/2015/07/15/introducing-window-functions-in-spark-sql.html [TO BE COMPLETED]
