@@ -35,12 +35,12 @@ The available ranking functions and analytic functions are summarised in the tab
 
 |                    | SQL          | DataFrame API |
 |--------------------|--------------|---------------|
-| Ranking functions  | rank         | rank          |
+| **Ranking functions**  | rank         | rank          |
 |                    | dense_rank   | denseRank     |
 |                    | percent_rank | percentRank   |
 |                    | ntile        | ntile         |
 |                    | row_number   | rowNumber     |
-| Analytic functions | cume_dist    | cumeDist      |
+| **Analytic functions** | cume_dist    | cumeDist      |
 |                    | first_value  | firstValue    |
 |                    | last_value   | lastValue     |
 |                    | lag          | lag           |
