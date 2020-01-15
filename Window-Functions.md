@@ -89,12 +89,30 @@ There are 5 types of boundaries:
 UNBOUNDED PRECEDING and UNBOUNDED FOLLOWING represent the first row of the partition and the last row of the partition, respectively. For the other three types of boundaries, they specify the offset from the position of the current input row and their specific meanings are defined based on the type of the frame. 
 
 There are 2 types of frames:
-* ```ROW```
-* ```RANGE```
+* ```ROW``` - Based on *physical offsets* from the position of the current input row
+* ```RANGE``` - Based on *logical offsets* from the position of the current input row
 
 **ROW frame**
-...
+
+ROW frames are based on physical offsets from the position of the current input row, which means that ```CURRENT ROW```, ```<value> PRECEDING```, or ```<value> FOLLOWING``` specifies a physical offset. If ```CURRENT ROW``` is used as a boundary, it represents the current input row. ```<value> PRECEDING``` and ```<value> FOLLOWING``` describes the number of rows appear before and after the current input row, respectively. The following figure illustrates a ROW frame with a ```1 PRECEDING``` as the start boundary and ```1 FOLLOWING``` as the end boundary (```ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING``` in the SQL syntax).
+
+<img src="/ignacio-alorre/Spark/blob/master/_img/general/row1.png" alt="row1" width="600"/>
+
+
+**RANGE frame**
+
+RANGE frames are based on logical offsets from the position of the current input row, and have similar syntax to the ROW frame. A logical offset is the difference between the value of the ordering expression of the current input row and the value of that same expression of the boundary row of the frame. Because of this definition, when a RANGE frame is used, only a single ordering expression is allowed. Also, for a RANGE frame, all rows having the same value of the ordering expression with the current input row are considered as same row as far as the boundary calculation is concerned.
+
+Now, let’s take a look at an example. In this example, the ordering expressions is revenue; the start boundary is 2000 PRECEDING; and the end boundary is 1000 FOLLOWING (this frame is defined as RANGE BETWEEN 2000 PRECEDING AND 1000 FOLLOWING in the SQL syntax). The following five figures illustrate how the frame is updated with the update of the current input row. Basically, for every current input row, based on the value of revenue, we calculate the revenue range [current revenue value - 2000, current revenue value + 1000]. All rows whose revenue values fall in this range are in the frame of the current input row.
+
+<img src="/ignacio-alorre/Spark/blob/master/_img/general/range1.png" alt="range1" width="600"/><br>
+<img src="/ignacio-alorre/Spark/blob/master/_img/general/range2.png" alt="range2" width="600"/><br>
+<img src="/ignacio-alorre/Spark/blob/master/_img/general/range3.png" alt="range3" width="600"/><br>
+<img src="/ignacio-alorre/Spark/blob/master/_img/general/range4.png" alt="range4" width="600"/><br>
+<img src="/ignacio-alorre/Spark/blob/master/_img/general/range5.png" alt="range5" width="600"/>
+
 
 **Source**
 
-* https://databricks.com/blog/2015/07/15/introducing-window-functions-in-spark-sql.html [TO BE COMPLETED]
+* https://jaceklaskowski.gitbooks.io/mastering-spark-sql/spark-sql-functions-windows.html
+* https://databricks.com/blog/2015/07/15/introducing-window-functions-in-spark-sql.html 
