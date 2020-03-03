@@ -68,4 +68,5 @@ When data does not fit in memory Spark will spill these tables to disk, incurrin
 
 ### What operations produce shuffle?
 
-Operations which can cause a shuffle include repartition operations like ```repartition``` and ```coalesce```, ```*ByKey``` operations (except for counting) like groupByKey and reduceByKey, and join operations like cogroup and join.
+Operations which can cause a shuffle include repartition operations like ```repartition``` and ```coalesce```, ```*ByKey``` operations (except for counting) like ```groupByKey``` and ```reduceByKey```, and ```join``` operations like ```cogroup``` and ```join```.
+
