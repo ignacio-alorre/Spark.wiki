@@ -68,5 +68,6 @@ When data does not fit in memory Spark will spill these tables to disk, incurrin
 
 ### What operations produce shuffle?
 
-Operations which can cause a shuffle include repartition operations like ```repartition``` and ```coalesce```, ```*ByKey``` operations (except for counting) like ```groupByKey``` and ```reduceByKey```, and ```join``` operations like ```cogroup``` and ```join```.
+Operations which can cause a shuffle include **repartition** operations like ```repartition``` and ```coalesce```, ```*ByKey``` operations (except for counting) like ```groupByKey``` and ```reduceByKey```, and ```join``` operations like ```cogroup``` and ```join```.
 
+[`cogroup`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.PairRDDFunctions@cogroup[W1,W2,W3](other1:org.apache.spark.rdd.RDD[(K,W1)],other2:org.apache.spark.rdd.RDD[(K,W2)],other3:org.apache.spark.rdd.RDD[(K,W3)],partitioner:org.apache.spark.Partitioner):org.apache.spark.rdd.RDD[(K,(Iterable[V],Iterable[W1],Iterable[W2],Iterable[W3]))])
