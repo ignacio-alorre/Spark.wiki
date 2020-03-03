@@ -70,4 +70,28 @@ When data does not fit in memory Spark will spill these tables to disk, incurrin
 
 Operations which can cause a shuffle include **repartition** operations like ```repartition``` and ```coalesce```, ```*ByKey``` operations (except for counting) like ```groupByKey``` and ```reduceByKey```, and ```join``` operations like ```cogroup``` and ```join```.
 
-[`cogroup`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.PairRDDFunctions@cogroup[W1,W2,W3](other1:org.apache.spark.rdd.RDD[(K,W1)],other2:org.apache.spark.rdd.RDD[(K,W2)],other3:org.apache.spark.rdd.RDD[(K,W3)],partitioner:org.apache.spark.Partitioner):org.apache.spark.rdd.RDD[(K,(Iterable[V],Iterable[W1],Iterable[W2],Iterable[W3]))])
+* [`cogroup`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.PairRDDFunctions@cogroup[W1,W2,W3](other1:org.apache.spark.rdd.RDD[(K,W1)],other2:org.apache.spark.rdd.RDD[(K,W2)],other3:org.apache.spark.rdd.RDD[(K,W3)],partitioner:org.apache.spark.Partitioner):org.apache.spark.rdd.RDD[(K,(Iterable[V],Iterable[W1],Iterable[W2],Iterable[W3]))])
+
+* [`groupWith`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.PairRDDFunctions@groupWith[W1,W2,W3](other1:org.apache.spark.rdd.RDD[(K,W1)],other2:org.apache.spark.rdd.RDD[(K,W2)],other3:org.apache.spark.rdd.RDD[(K,W3)]):org.apache.spark.rdd.RDD[(K,(Iterable[V],Iterable[W1],Iterable[W2],Iterable[W3]))])
+
+* [`join`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.PairRDDFunctions@join[W](other:org.apache.spark.rdd.RDD[(K,W)],numPartitions:Int):org.apache.spark.rdd.RDD[(K,(V,W))]): hash partition
+
+* [`leftOuterJoin`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.PairRDDFunctions@leftOuterJoin[W](other:org.apache.spark.rdd.RDD[(K,W)],numPartitions:Int):org.apache.spark.rdd.RDD[(K,(V,Option[W]))]): hash partition
+
+* [`rightOuterJoin`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.PairRDDFunctions@rightOuterJoin[W](other:org.apache.spark.rdd.RDD[(K,W)],numPartitions:Int):org.apache.spark.rdd.RDD[(K,(Option[V],W))]): hash partition
+
+* [`groupByKey`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.PairRDDFunctions@groupByKey():org.apache.spark.rdd.RDD[(K,Iterable[V])]): hash partition
+
+* [`reduceByKey`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.PairRDDFunctions@reduceByKey(func:(V,V)=%3EV):org.apache.spark.rdd.RDD[(K,V)]): hash partition
+
+* [`combineByKey`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.PairRDDFunctions@combineByKey[C](createCombiner:V=%3EC,mergeValue:(C,V)=%3EC,mergeCombiners:(C,C)=%3EC):org.apache.spark.rdd.RDD[(K,C)]): hash partition
+
+* [`sortByKey`](https://spark.apache.org/docs/1.2.0/api/java/org/apache/spark/rdd/OrderedRDDFunctions.html#sortByKey(boolean,%20int)): range partition
+
+* [`distinct`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.RDD@distinct():org.apache.spark.rdd.RDD[T])
+
+* [`intersection`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.RDD@intersection(other:org.apache.spark.rdd.RDD[T],numPartitions:Int):org.apache.spark.rdd.RDD[T]): hash partition
+
+* [`repartition`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.RDD@repartition(numPartitions:Int)(implicitord:Ordering[T]):org.apache.spark.rdd.RDD[T])
+
+* [`coalesce`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.RDD@coalesce(numPartitions:Int,shuffle:Boolean,partitionCoalescer:Option[org.apache.spark.rdd.PartitionCoalescer])(implicitord:Ordering[T]):org.apache.spark.rdd.RDD[T])
