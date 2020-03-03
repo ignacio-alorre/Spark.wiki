@@ -11,7 +11,15 @@ Not directly, but we can register an existing RDD as a SQL table and trigger SQL
 
 ## 3- What is a Sparse Vector [MLLib API]?
 
-A local vector has integer-typed and 0-based indices and double-typed values, stored on a single machine. MLlib supports two types of local vectors: dense and sparse. A dense vector is backed by a double array representing its entry values, while a sparse vector is backed by two parallel arrays: indices and values. For example, a **vector (1.0, 0.0, 3.0)** can be represented in **dense** format as **[1.0, 0.0, 3.0]** or in **sparse** format as **(3, [0, 2], [1.0, 3.0])**, where 3 is the size of the vector.
+A local vector has integer-typed and 0-based indices and double-typed values, stored on a single machine. MLlib supports two types of local vectors: dense and sparse. A dense vector is backed by a double array representing its entry values, while a sparse vector is backed by two parallel arrays: indices and values. For example, a **vector (1.0, 0.0, 3.0)** can be represented in **dense** format as **[1.0, 0.0, 3.0]** or in **sparse** format as **(3, [0, 2], [1.0, 3.0])**, where:
+
+* 3 is the size of the vector.
+* [0, 2] are the non-zero indexes
+* [1.0, 3.0] are the values of the non-zero indexes
+
+It is used for storing non-zero entries for saving space. As explained above, besides the dimension, it has two parallel arrays:
+* One for indices
+* The other for values
 
 ```scala
 import org.apache.spark.mllib.linalg.{Vector, Vectors}
@@ -22,7 +30,42 @@ val dv: Vector = Vectors.dense(1.0, 0.0, 3.0)
 val sv1: Vector = Vectors.sparse(3, Array(0, 2), Array(1.0, 3.0))
 // Create a sparse vector (1.0, 0.0, 3.0) by specifying its nonzero entries.
 val sv2: Vector = Vectors.sparse(3, Seq((0, 1.0), (2, 3.0)))
+
+// Converting from Sparse Vector to Dense Vector
+val sv = Vectors.sparse(5, Array(0, 3), Array(1.5, -1.5))
+sv.toDense
+
+// Converting from Dense Vector into Sparse Vector
+dv.toSparse()
 ```
+Specially useful when many of the values in the original vector are zero. Also some ML Algorithms can not handle 0 values.
+
 [source](https://spark.apache.org/docs/2.3.0/mllib-data-types.html)
 
+## 4- Explain About Transformations And Actions In The Context Of Rdds.
 
+* **Transformations**: Are functions executed on demand, to produce a new RDD. All transformations are followed by actions. Some examples of transformations include ```map```, ```filter``` and ```reduceByKey```.
+
+* **Actions**: Are the results of RDD computations or transformations. After an action is performed, the data from RDD moves back to the local machine. Some examples of actions include ```reduce```, ```collect```, ```first```, and ```take```.
+
+## 5- How Can You Minimize Data Transfers When Working With Spark?
+
+Minimizing data transfers and avoiding shuffling helps write spark programs that run in a fast and reliable manner. The various ways in which data transfers can be minimized when working with Apache Spark are:
+
+* **Using Broadcast Variable**- Broadcast variable enhances the efficiency of joins between small and large RDDs.
+* **Using Accumulators**– Accumulators help update the values of variables in parallel while executing.
+* The most common way is to avoid operations ByKey, repartition or any other operations which trigger shuffles.
+
+Shuffle is an expensive operation since it involves disk I/O, data serialization, and network I/O.
+
+### Why Shuffle happens?
+
+During computations, a single task will operate on a single partition. Thus, to organize all the data for a single ```reduceByKey()``` reduce task to execute, Spark needs to perform an **all-to-all operation**. It must **read from all partitions** to find **all the values** for all keys, and then **bring together values across partitions** to compute the final result for each key.
+
+Internally, results from individual map tasks are kept in memory until they can’t fit. Then, these are sorted based on the target partition and written to a single file. On the reduce side, tasks read the relevant sorted blocks.
+
+When data does not fit in memory Spark will spill these tables to disk, incurring the additional overhead of disk I/O and increased garbage collection.
+
+### What operations produce shuffle?
+
+Operations which can cause a shuffle include repartition operations like ```repartition``` and ```coalesce```, ```*ByKey``` operations (except for counting) like groupByKey and reduceByKey, and join operations like cogroup and join.
