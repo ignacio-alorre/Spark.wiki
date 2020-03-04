@@ -2,12 +2,9 @@
 
 Not directly, but we can register an existing RDD as a SQL table and trigger SQL queries on top of that.
 
-## 2- What are benefits of Spark over MapReduce?
+## 2- What is a Spark Session?
 
-* Due to the availability of in-memory processing, Spark implements the processing around 10-100 times faster than Hadoop MapReduce. MapReduce makes use of persistence storage for any of the data processing tasks.
-* Unlike Hadoop, Spark provides in-built libraries to perform multiple tasks for the same core like batch processing, Streaming, Machine Learning, Interactive SQL queries. However Hadoop only supports batch processing.
-* Hadoop is highly disk-dependent whereas Spark promotes caching and in-memory data storage
-* Spark is capable of performing computations multiple times on the same dataset. This is called iterative computation.
+Spark session is a unified entry point of a spark application from Spark 2.0. It provides a way to interact with various spark’s functionality with a lesser number of constructs. Instead of having a spark context, hive context, SQL context, now all of it is encapsulated in a Spark session.
 
 ## 3- What is a Sparse Vector [MLLib API]?
 
@@ -135,4 +132,44 @@ No. Spark works well only for simple machine learning algorithms like clustering
 
 ## 15- What are the various levels of persistence
 
+Apache Spark automatically persists the intermediary data from various shuffle operations, however it is often suggested that users call ```persist()``` method on the RDD in case they plan to reuse it. Spark has various persistence levels to store the RDDs on disk or in memory or as a combination of both with different replication levels. The various storage/persistence levels in Spark are:
+
+* MEMORY_ONLY
+* MEMORY_ONLY_SER
+* MEMORY_AND_DISK
+* MEMORY_AND_DISK_SER, DISK_ONLY
+* OFF_HEAP
+
+## 16- Hadoop Uses Replication To Achieve Fault Tolerance. How Is This Achieved In Apache Spark?
+
+Data storage model in Apache Spark is based on RDDs. RDDs help achieve fault tolerance through lineage. RDD always has the information on how to build from other datasets. If any partition of a RDD is lost due to failure, lineage helps build only that particular lost partition.
+
+## 17- Explain About The Core Components Of A Distributed Spark Application
+
+* Driver: The process that runs the ```main()``` method of the program to create RDDs and perform transformations and actions on them.
+* Executor: The worker processes that run the individual tasks of a Spark job.
+* Cluster Manager: A pluggable component in Spark, to launch Executors and Drivers. The cluster manager allows Spark to run on top of other external managers like Apache Mesos or YARN.
+
+## 18- What Are The Disadvantages Of Using Apache Spark Over Hadoop Mapreduce?
+
+Apache spark does not scale well for compute intensive jobs and consumes large number of system resources. Apache Spark’s in-memory capability at times comes a major roadblock for cost efficient processing of big data. Also, Spark does have its own file management system and hence needs to be integrated with other cloud based data platforms or apache hadoop.
+
+## 19- What Are Benefits Of Spark Over Mapreduce?
+
+Due to the availability of in-memory processing, Spark implements the processing around 10-100x faster than Hadoop MapReduce. MapReduce makes use of persistence storage for any of the data processing tasks.
+
+* Unlike Hadoop, Spark provides in-built libraries to perform multiple tasks form the same core like batch processing, Steaming, Machine learning, Interactive SQL queries. However, Hadoop only supports batch processing.
+* Hadoop is highly disk-dependent whereas Spark promotes caching and in-memory data storage
+* Spark is capable of performing computations multiple times on the same dataset. This is called iterative computation while there is no iterative computing implemented by Hadoop.
+
+## 20- What Is The Default Level Of Parallelism In Apache Spark?
+
+If the user does not explicitly specify then the number of partitions are considered as default level of parallelism in Apache Spark.
+
+## 21- Explain About The Common Workflow Of A Spark Program
+
+1. The foremost step in a Spark program involves creating input RDD's from external data.
+2. Use various RDD transformations like ```filter()``` to create new transformed RDD's based on the business logic.
+3. ```persist()``` any intermediate RDD's which might have to be reused in future.
+4. Launch various RDD ```actions()``` like ```first()```, ```count()``` to begin parallel computation, which will then be optimized and executed by Spark.
 
