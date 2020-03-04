@@ -95,3 +95,44 @@ Operations which can cause a shuffle include **repartition** operations like ```
 * [`repartition`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.RDD@repartition(numPartitions:Int)(implicitord:Ordering[T]):org.apache.spark.rdd.RDD[T])
 
 * [`coalesce`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.RDD@coalesce(numPartitions:Int,shuffle:Boolean,partitionCoalescer:Option[org.apache.spark.rdd.PartitionCoalescer])(implicitord:Ordering[T]):org.apache.spark.rdd.RDD[T])
+
+
+## 6- Why is there a need for broadcast variables when working with Apache Spark?
+These are read only variables, present in-memory cache on every machine. When working with Spark, usage of broadcast variables eliminates the necessity to ship copies of a variable for every task, so data can be processed faster. Broadcast variables help in storing a lookup table inside the memory which enhances the retrieval efficiency when compared to an RDD lookup()
+
+## 7- What is Lineage Graph?
+The RDDs in Spark, depend on one or more other RDDs. The representation of dependencies in between RDDs is know as the lineage graph. Lineage graph information is used to compute each RDD on demand, so that whenever a part of persistent RDD is lost, the data that is lost can be recovered using the lineage graph information.
+
+## 8- What is the significance of sliding window operation?
+Sliding Window controls transmission of data packets between various computer networks. Spark Streaming library provides windowed computations where the transformations on RDDs are applied over a sliding window of data. Whenever the window slides, the RDDs that fall within the particular window are combined and operated upon to produce new RDDs of the windowed DStream.
+
+## 9- What is a Dstream?
+Discretized Stream is a sequence of Resilient Distributed Datasets that represent a stream of data. Dstreams can be created from various sources like Apache Kafka, HDFS and Apache Flume. DStreams have two operations:
+
+* Transformations that produce a new DStream
+* Output operations that write data to an external system.
+
+## 10- What is the advantage of parquet file?
+Parquet file is a columnar format file that helps:
+* Limit I/O operations
+* Consumes less space
+* Fetches only required columns
+
+## 11- What do you understand by Pair RDD?
+Special operations can be performed on RDDs in Spark using key/value pairs and such RDDs are referred to as Pair RDDs. Pair RDDs allow users to access each key in parallel. They have a ```reduceByKey()``` method that collects data based on each key in parallel. They have a ```reduceByKey()``` method that collects data based on each key and a ```join()``` method that combines different RDDs together, based on the elements having the same key.
+
+## 12- Explain the different types of transformations on DStreams
+
+* **Stateless Transformations:** Processing of the batch does not depend on the output of the previous batch. Examples: ```map()```, ```reduceByKey()```, ```filter()```.
+* **Stateful Transformations:** Processing of the batch depends on the intermediary results of the previous batch. Examples: Transformations that depend on sliding windows.
+
+## 13- Is Apache Spark a good fit for Reinforcement Learning?
+
+No. Spark works well only for simple machine learning algorithms like clustering, regression and classification.
+
+## 14- What is the difference between Persists() and Cache()?
+```Persist()``` allows the user to specify the storage level whereas ```Cache()``` uses the default storage level.
+
+## 15- What are the various levels of persistence
+
+
