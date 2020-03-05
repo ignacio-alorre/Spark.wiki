@@ -134,11 +134,12 @@ No. Spark works well only for simple machine learning algorithms like clustering
 
 Apache Spark automatically persists the intermediary data from various shuffle operations, however it is often suggested that users call ```persist()``` method on the RDD in case they plan to reuse it. Spark has various persistence levels to store the RDDs on disk or in memory or as a combination of both with different replication levels. The various storage/persistence levels in Spark are:
 
-* MEMORY_ONLY
-* MEMORY_ONLY_SER
-* MEMORY_AND_DISK
-* MEMORY_AND_DISK_SER, DISK_ONLY
-* OFF_HEAP
+* **DISK_ONLY** - Stores the RDD partitions only on the disk.
+* **MEMORY_AND_DISK** - Stores RDD as deserialized Java objects in the JVM. In case the RDD isn’t able to fit in the memory, additional partitions are stored on the disk. These are read from here each time the requirement arises.
+* **MEMORY_ONLY_SER** - Stores RDD as serialized Java objects with one-byte array per partition.
+* **MEMORY_AND_DISK_SER** - Identical to MEMORY_ONLY_SER with the exception of storing partitions not able to fit in the memory to the disk in place of recomputing them on the fly when required.
+* **MEMORY_ONLY** - The default level, it stores the RDD as deserialized Java objects in the JVM. In case the RDD isn’t able to fit in the memory available, some partitions won’t be cached, resulting in recomputing the same on the fly every time they are required.
+* **OFF_HEAP** - Works like MEMORY_ONLY_SER but stores the data in off-heap memory.
 
 ## 16- Hadoop Uses Replication To Achieve Fault Tolerance. How Is This Achieved In Apache Spark?
 
@@ -179,3 +180,49 @@ If the user does not explicitly specify then the number of partitions are consid
 3. ```persist()``` any intermediate RDD's which might have to be reused in future.
 4. Launch various RDD ```actions()``` like ```first()```, ```count()``` to begin parallel computation, which will then be optimized and executed by Spark.
 
+## 22- Explain the concept of RDD (Resilient Distributed Dataset). Also, state how you can create RDDs in Apache Spark
+
+An RDD or Resilient Distribution Dataset is a fault-tolerant collection of operational elements that are capable to run in parallel. Any partitioned data in an RDD is distributed and immutable.
+
+Fundamentally, RDDs are portions of data that are stored in the memory distributed over many nodes. These RDDs are lazily evaluated in Spark, which is the main factor contributing to the hastier speed achieved by Apache Spark. RDDs are of two types:
+
+1. **Hadoop Datasets**: Perform functions on each file record in HDFS (Hadoop Distributed File System) or other types of storage systems
+2. **Parallelized Collections**: Extant RDDs running parallel with one another
+
+There are two ways of creating an RDD in Apache Spark:
+
+* By parallelizing a collection in the Driver program. It makes use of SparkContext’s ```parallelize()``` method. For instance:
+
+```scala
+val DataArray = Array(22,24,46,81,101) val DataRDD = sc.parallelize(DataArray)
+```
+
+* By means of loading an external dataset from some external storage, including HBase, HDFS, and shared file system
+
+## 23- What do you understand by the Parquet file?
+
+Parquet is a columnar format that is supported by several data processing systems. With it, Spark SQL performs both read as well as write operations. Having columnar storage has the following advantages:
+
+* Able to fetch specific columns for access
+* Consumes less space
+* Follows type-specific encoding
+* Limited I/O operations
+* Offers better-summarized data
+
+## 24- Explain how to minimize data transfers while working with Spark?
+
+Minimizing data transfers as well as avoiding shuffling helps in writing Spark programs capable of running reliably and fast. Several ways for minimizing data transfers while working with Apache Spark are:
+
+* Avoiding – ByKey operations, repartition, and other operations responsible for triggering shuffles
+* Using Accumulators – Accumulators provide a way for updating the values of variables while executing the same in parallel
+* Using Broadcast Variables – A broadcast variable helps in enhancing the efficiency of joins between small and large RDDs
+
+## 25- Can you list down the limitations of using Apache Spark?
+
+* It doesn’t have a built-in file management system. Hence, it needs to be integrated with other platforms like Hadoop for benefitting from a file management system
+* Higher latency but consequently, lower throughput
+* No support for true real-time data stream processing. The live data stream is partitioned into batches in Apache Spark and after processing are again converted into batches. Hence, Spark Streaming is micro-batch processing and not truly real-time data processing
+* Lesser number of algorithms available
+* Spark streaming doesn’t support record-based window criteria
+* The work needs to be distributed over multiple clusters instead of running everything on a single node
+* While using Apache Spark for cost-efficient processing of big data, its ‘in-memory’ ability becomes a bottleneck
