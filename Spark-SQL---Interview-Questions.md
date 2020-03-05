@@ -156,6 +156,12 @@ Apache spark does not scale well for compute intensive jobs and consumes large n
 
 ## 19- What Are Benefits Of Spark Over Mapreduce?
 
+* **Enhanced Speed** – MapReduce makes use of persistent storage for carrying out any of the data processing tasks. On the contrary, Spark uses in-memory processing that offers about 10 to 100 times faster processing than the Hadoop MapReduce.
+* **Multitasking** – Hadoop only supports batch processing via inbuilt libraries. Apache Spark, on the other end, comes with built-in libraries for performing multiple tasks from the same core, including batch processing, interactive SQL queries, machine learning, and streaming.
+* **No Disk-Dependency** – While Hadoop MapReduce is highly disk-dependent, Spark mostly uses caching and in-memory data storage.
+* **Iterative Computation** – Performing computations several times on the same dataset is termed as iterative computation. Spark is capable of iterative computation while Hadoop MapReduce isn’t.
+
+
 Due to the availability of in-memory processing, Spark implements the processing around 10-100x faster than Hadoop MapReduce. MapReduce makes use of persistence storage for any of the data processing tasks.
 
 * Unlike Hadoop, Spark provides in-built libraries to perform multiple tasks form the same core like batch processing, Steaming, Machine learning, Interactive SQL queries. However, Hadoop only supports batch processing.
