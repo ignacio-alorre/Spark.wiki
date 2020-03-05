@@ -226,3 +226,75 @@ Minimizing data transfers as well as avoiding shuffling helps in writing Spark p
 * Spark streaming doesn’t support record-based window criteria
 * The work needs to be distributed over multiple clusters instead of running everything on a single node
 * While using Apache Spark for cost-efficient processing of big data, its ‘in-memory’ ability becomes a bottleneck
+
+## 26- What is Executor Memory in a Spark application?
+
+Every **spark application** has **same fixed heap size** and **fixed number of cores** for a spark executor. The heap size is what referred to as the Spark executor memory which is controlled with the ```spark.executor.memory``` property of the **–executor-memory** flag. Every spark application will have one executor on each worker node. The **executor memory** is basically a **measure** on how **much memory of the worker node will the application utilize**.
+
+## 27- Define Partitions in Apache Spark.
+
+As the name suggests, partition is a smaller and **logical division of data** similar to ‘split’ in MapReduce. It is a **logical chunk of a large distributed data set**. Partitioning is the process to derive logical units of data to speed up the processing process. Spark **manages data using partitions that help parallelize distributed data processing with minimal network traffic for sending data between executors**. By default, Spark tries to read data into an RDD from the nodes that are close to it. Since Spark usually accesses distributed partitioned data, to optimize transformation operations it creates partitions to hold the data chunks. Everything in Spark is a partitioned RDD.
+
+## 28- What do you understand by Transformations in Spark?
+
+Transformations are functions applied on RDD, resulting into another RDD. It does not execute until an action occurs. ```map()``` and ```filter()``` are examples of transformations, where the former applies the function passed to it on each element of RDD and results into another RDD. The ```filter()``` creates a new RDD by selecting elements from current RDD that pass function argument.
+
+```scala
+val rawData=sc.textFile("movies.txt")
+val moviesData=rawData.map(x => x.split(" "))
+```
+
+As we can see here, rawData RDD is transformed into moviesData RDD. Transformations are lazily evaluated.
+
+## 29- Define Actions in Spark.
+
+An action helps in bringing back the data from RDD to the local machine. An action’s execution is the result of all previously created transformations. Actions triggers execution using lineage graph to load the data into original RDD, carry out all intermediate transformations and return final results to Driver program or write it out to file system.
+
+```reduce()``` is an action that implements the function passed again and again until one value if left. ```take()``` action takes all the values from RDD to a local node.
+
+```scala
+moviesData.saveAsTextFile(“MoviesData.txt”)
+```
+
+As we can see here, moviesData RDD is saved into a text file called MoviesData.txt. 
+
+## 30- What is RDD Lineage?
+
+Spark does not support data replication in the memory and thus, if any data is lost, it is rebuild using RDD lineage. RDD lineage is a process that reconstructs lost data partitions. The best is that RDD always remembers how to build from other datasets.
+
+## 31- What is Spark Driver?
+
+Spark Driver is the program that runs on the master node of the machine and declares transformations and actions on data RDDs. In simple terms, a driver in Spark creates SparkSession, connected to a given Spark Master.
+The driver also delivers the RDD graphs to Master, where the standalone cluster manager runs.
+
+## 32- What is Spark Executor?
+
+When SparkContext connects to a cluster manager, it acquires an Executor on nodes in the cluster. Executors are Spark processes that run computations and store the data on the worker node. The final tasks by SparkContext are transferred to executors for their execution.
+
+## 33- What do you understand by worker node?
+
+Worker node refers to any node that can run the application code in a cluster. The driver program must listen for and accept incoming connections from its executors and must be network addressable from the worker nodes. 
+
+Worker node is basically the slave node. Master node assigns work, and then worker node actually performs the assigned tasks. Worker nodes process the data stored on the node and report the resources to the master. Based on the resource availability, the master schedule tasks.
+
+## 34- Explain accumulators in Apache Spark.
+
+Accumulators are variables that are only added through an associative and commutative operation. They are used to implement counters or sums. Tracking accumulators in the UI can be useful for understanding the progress of running stages. Spark natively supports numeric accumulators. We can create named or unnamed accumulators.
+
+## 35-  Does Apache Spark provide checkpoints?
+
+Checkpoints are similar to checkpoints in gaming. They make it run 24/7 and make it resilient to failures unrelated to the application logic.
+
+Lineage graphs are always useful to recover RDDs from a failure but this is generally time-consuming if the RDDs have long lineage chains. Spark has an API for checkpointing i.e. a REPLICATE flag to persist. However, the decision on which data to checkpoint – is decided by the user. Checkpoints are useful when the lineage graphs are long and have wide dependencies.
+
+## 36- What do you understand by Lazy Evaluation?
+
+Spark is intellectual in the manner in which it operates on data. When you tell Spark to operate on a given dataset, it heeds the instructions and makes a note of it, so that it does not forget – but it does nothing, unless asked for the final result. When a transformation like map() is called on an RDD, the operation is not performed immediately. Transformations in Spark are not evaluated till you perform an action. This helps optimize the overall data processing workflow.
+
+## 37- What do you understand by SchemaRDD in Apache Spark RDD?
+
+```SchemaRDD``` is an **RDD** that **consists of row objects** (wrappers around the basic string or integer arrays) with schema information about the type of data in each column.
+
+SchemaRDD was designed as an attempt to make life easier for developers in their daily routines of code debugging and unit testing on SparkSQL core module. The idea can boil down to **describing the data structures inside RDD using a formal description similar to the relational database schema**. On top of all basic functions provided by common RDD APIs, SchemaRDD also provides some straightforward relational query interface functions that are realized through SparkSQL. 
+
+Now, it is officially renamed to **DataFrame API** on Spark’s latest trunk.
