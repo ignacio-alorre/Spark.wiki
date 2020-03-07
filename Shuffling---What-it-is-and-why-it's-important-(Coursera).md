@@ -137,7 +137,9 @@ val purchasesPerCust =
 
 ```groupByKey``` first computes per tuple (k, v) its partition p:
 
+```
 p = k.hashCode() % numPartitions // The number of partitions by default is numMachines * numCoresPerMachine
+```
 
 Then, all tuples in the same partition p are sent to the machine hosting p.
 
@@ -165,10 +167,10 @@ Consider...
 
 In this case, hash partitioning distributes the keys as follows among the partitions:
 
-partition 0: [8, 96, 240, 400, 800]
-partition 1: [401]
-partition 2: []
-partition 3: []
+partition 0: [8, 96, 240, 400, 800]<br>
+partition 1: [401]<br>
+partition 2: []<br>
+partition 3: []<br>
 
 The result is a very unbalanced distribution which hurts performance.
 
@@ -181,8 +183,51 @@ Using range partitioning the distribution can be improved significantly:
 
 In this case, range partitioning distributes the keys as follows among the partitions:
 
-partition 0: [8, 96, 240, 400, 800]
-partition 1: [401]
-partition 2: []
-partition 3: []
+partition 0: [8, 96]<br>
+partition 1: [240, 400]<br>
+partition 2: [401]<br>
+partition 3: [800]<br>
+
+The resulting partitioning is much more balanced.
+
+### Partitioning Data
+
+**How do we set a partitioning for our data?**
+
+There are two ways to create RDDs with specific partitionings:
+
+* 1. Call partitionBy on an RDD, providing an explicit Partitioner
+* 2. Using transformations that return RDDs with specific partitiones
+
+### Partitioning Data partitionBy() Example
+
+Invoking ```partitionBy``` creates an RDD with a specified partitioner. Example:
+
+```
+val pairs = purchasesRdd.map(p => (p.customerId, p.price))
+
+val tunedPartitioner = new RangePartitioner(8, pairs) # We want to have 8 partitions
+val partitioned = pairs.partitionBy(tunedPartitioner).persist()
+```
+
+**Notice the *persist()*, the answer is spark semantics and tendency to reevaluate chains of transformations again and again. This data would be shuffled over the network and partitioned again and again. With ```persist`` we're saying to Spark once you move the data around in the network and repartition it just keep it where it is, persist it in memory. Else you'd easily find yourself accidentally re-partitioning your data in every iteration completely unknowingly.**
+
+Creating a ```RangePartitioner()``` requires:
+
+* Specifying the desired number of partitions
+* Providing a Pair RDD with ordered keys. This RDD is sampled to create a suitable set of sorted ranges.
+
+**AGAIN!!: The result of partitionBy should be persisted. Otherwise, the partitioning is repeatedly applied (involving shuffling!) each time the partitioned RDD is used.**
+
+### Partitioning Data Using Transformations
+
+**Partitioner from parent RDD:**
+Pair RDDs that are the result of a transformation on a partitioned Pair RDD typically is configured to use the hash partitioner that was used to construct it
+
+**Automatically-set partitioners:**
+Some operations on RDDs automatically result in an RDD with known partitioner - for when it makes sense.
+
+For example, by default, when using ```sortByKey```, a ```RangePartitioner``` is used. Further, the default partitioner when using ```groupByKey```, is a ```HashPartitioner```, as we saw earlier.
+
+
 
