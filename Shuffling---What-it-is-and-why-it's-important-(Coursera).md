@@ -36,19 +36,19 @@ val purchasesPerMonth =
 
 Let's see how an example dataset could be distributed in the cluster. The original data look like:
 
-data1
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data1.png" alt="data1" width="800"/>
 
 Data distributed among three nodes:
 
-data2
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data2.png" alt="data2" width="800"/>
 
 Distributed data after executing the initial ```map()``` function to convert the initial data into ```PairRDD``
 
-data3
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data3.png" alt="data3" width="800"/>
 
 Now comes the ```groupByKey()```. We will create now collections of values, where each values goes to its corresponding unique key. This implies moving (key,values) pairs across the network. Since we have tree nodes and three keys, each node will be the home of one single key.
 
-data4
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data4.png" alt="data4" width="800"/>
 
 ### Improving the performance of the previous scenario
 
@@ -75,12 +75,12 @@ val purchasesPerMonth =
 
 Now the original data will apply a ```reduceByKey``` operation first in the nodes, as below
 
-data 5
-data 6
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data5.png" alt="data5" width="800"/><br><br>
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data6.png" alt="data6" width="800"/>
 
 Then it will be shuffle again during the groupByKey, but this time will be a reduced amount 
 
-data7
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data7.png" alt="data7" width="800"/>
 
 **Benefits**
 
@@ -90,7 +90,7 @@ data7
 
 **Benchmark on a real cluster groupByKey vs reduceByKey**
 
-data8
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data8.png" alt="data8" width="800"/>
 
 ## Shuffling
 
@@ -221,13 +221,192 @@ Creating a ```RangePartitioner()``` requires:
 
 ### Partitioning Data Using Transformations
 
-**Partitioner from parent RDD:**
+**Partitioner from parent RDD:**<br>
 Pair RDDs that are the result of a transformation on a partitioned Pair RDD typically is configured to use the hash partitioner that was used to construct it
 
-**Automatically-set partitioners:**
+**Automatically-set partitioners:**<br>
 Some operations on RDDs automatically result in an RDD with known partitioner - for when it makes sense.
 
 For example, by default, when using ```sortByKey```, a ```RangePartitioner``` is used. Further, the default partitioner when using ```groupByKey```, is a ```HashPartitioner```, as we saw earlier.
 
+Operations on Pair RDDs that hold to (and propagate) a partitioner:
 
+* cogroup
+* groupWith
+* join
+* lefOuterJoin
+* rightOuterJoin
+* groupByKey
+* reduceByKey
+* foldByKey
+* combineByKey
+* partitionBy
+* sort
+* mapValues (if parent has a partitioner)
+* flapMapValues (if parent has a partitioner)
+* filter (if parent has a partitioner)
 
+**Notice!!: if you apply a *map()* or *flatMap()* on a partitioned RDD, that RDD will loose its partition and the data may be moved all around again in the cluster**
+
+...all other operations will produce a result without a partitioner. **Why?**
+
+Consider again the map transformation. Given that we have a hash partitioned Pair RDD, why would it make sense for map to lose the partitioner in its result RDD?
+
+Because it's possible for map to change the key. For example:
+
+```scala
+rdd.map((k: String, v: Int) => ("doh!", v))
+```
+
+In this case, if the map transformation preserved the partitioner in the result RDD, it no longer make sense, as now the keys are all different.
+
+However ```mapValues()``` enables us to still do map transformations without changing the keys, thereby preserving the partitioner. For this reason, if we are working with pairRDDs it is better tying to use first ```mapValues``` instead of ```map```
+
+## Optimizing with Partitioners
+
+Partitioning can bring substantial performance gains, especially to face shuffles.
+
+### Optimization using range partitioning
+
+Using range partitioners we can optimize our earlier use of reduceByKey so that is does not involve any shuffling over the network at all. Here is how to do it:
+
+```scala
+val pairs = purchasesRDD.map(p => (p.customerId, p.price)) // Pair RDD
+val tunedPartitioner = new RangePartitioner(8, pairs)
+
+val partitioned = pairs.partitionBy(tunedPartitioner)
+		       .persist()
+
+// The second part remains as before					   
+val purchasesPerCust = partitioned.map(p => (p._1, (1, p._2)))
+
+val purchasesPerMonth = purchasesPerCust
+			  .reduceByKey((v1, v2) => (v1._1 + v2._2, v1._2 + v2._2))
+			  .collect()
+```
+Let's see how this will improve performance:
+
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data9.png" alt="data9" width="800"/>
+
+### Partitioning Data: partitionBy (Another Example)
+
+Consider an application that keeps a large table of user information in memory:
+
+* *userData* [**BIG**]- containing (*UserID*, *UserInfo*) pairs, where *UserInfo* contains a list of topics the user is subscribed to
+
+The application periodically combines this big table with a smaller file representing events that happened in the past five minutes
+
+* *events* [**small**]- containing (*UserID*, *LinkInfo*) pairs for users who have clicked a link on a website in those five minutes:
+
+For example, we may wish to count how many users visited a link that was not to one of their subscribed topics. We can perform this combination with Spark's *join* operation, which can be used to group the *UserInfo* and *LinkInfo* for each *UserID* by key.
+
+This is how we would implement this case:
+
+```scala
+val sc = new SparkContext()
+val userData = sc.sequenceFile[UserID, UserInfo]("hdfs://...").persist()
+
+def processNewLogs(logFileName: String){
+  val events = sc.sequenceFile[UserID, LinkInfo](logFileName)
+  val joined = userData.join(events) // RDD of (UserID, (UserInfo, LinkInfo))
+  val offTopicVisits = joined.filter{
+    case (userId, (userInfo, linkInfo)) => // Expand the tuple
+      !userInfo.topics.contains(linkInfo.topic)
+  }.count()
+  println("Number of visits to non-subscribed topics: "+ offTopicVisits)
+}
+
+```
+
+The code above will be very inefficient, since the ```join``` operation called each time processNewLogs is invoked, does not know anything about how the keys are partitioned in the datasets.
+
+By default, this operation will hash all the keys of both datasets, sending elements with the same key hash across the network to the same machine, and then join together the elements with the same key on that machine. **Even though userData doesn't change**
+
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data10.png" alt="data10" width="800"/>
+
+To fix this issue we need to use partitionBy on the big userData RDD at the start of the program
+
+```scala
+val sc = new SparkContext()
+/** NEw*/
+val userData = sc.sequenceFile[UserID, UserInfo]("hdfs://...")
+                 .partitionBy(new HashPartitioner(100)) // Create 100 partitions
+                 .persist()
+
+def processNewLogs(logFileName: String){
+  val events = sc.sequenceFile[UserID, LinkInfo](logFileName)
+  val joined = userData.join(events) // RDD of (UserID, (UserInfo, LinkInfo))
+  val offTopicVisits = joined.filter{
+    case (userId, (userInfo, linkInfo)) => // Expand the tuple
+      !userInfo.topics.contains(linkInfo.topic)
+  }.count()
+  println("Number of visits to non-subscribed topics: "+ offTopicVisits)
+}
+```
+
+Since we called ```partitionBy``` when building ```userData```, Spark will now know that it is hash-partitioned, and calls to join on it will take advantage of this information.
+
+In particular, when we call ```userData.join(events)```, Spark will shuffle only the *events RDD* (which was smaller than users), sending events with each particular ```UserID``` to the machine that contains the corresponding hash partition of userData. Visually:
+
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data11.png" alt="data11" width="800"/>
+
+### Back to Shuffling
+
+Using a previous example to understand what is happening under the hood:
+
+```scala
+val purchasesPerCust =
+	purchasesRdd.map(p => (p.customerId, p.price)) // Pair RDD
+				.groupByKey()
+```
+
+Grouping all values of the key-value pairs with the same key requires collecting all key-value pairs with the same key on the same machine.
+
+Grouping is done using a hash partitioner with default parameters
+
+The result RDD, *purchasesPerCust*, is configured to use the hash partitioner that was used to construct it.
+
+**<u>How do I know a shuffle will occur?</u>**
+
+Rule of thumb: a shuffle can occur when the resulting RDD depends on other elements from the same RDD or another RDD.
+
+You can also figure out whether a shuffle has been planned/executed via:
+
+1. The return type of certain transformations, e.g.
+
+```scala
+org.apache.spark.rdd.RDD[(String, Int)] = ShuffledRDD[366]
+```
+
+2. Using function ```toDebugString``` to see its execution plan:
+
+```scala
+partitioned.reduceByKey((v1, v2) => (v1._1 + v2._1, v1._2 + v2._2))
+           .toDebugString
+```
+
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data12.png" alt="data12" width="800"/>
+
+Operations that might cause a shuffle:
+
+* cogroup
+* groupWith
+* join
+* lefOuterJoin
+* rightOuterJoin
+* groupByKey
+* reduceByKey
+* foldByKey
+* combineByKey
+* distinct
+* intersection
+* repartition
+* coalesce
+
+### Avoiding Network Shuffle By Partitioning
+
+1. ```reduceByKey``` running on a pre-repartitioned RDD will cause the values to be computed ```locally```, requiring only the final reduced value has to be sent from the worker to the driver
+
+2. ```join``` called on two RDDs that are pre-partitioned with the same partitioner and cached on the same machine will cause the join to be computed locally, with no shuffling across the network.
+
+How your data is organized on the cluster, and what operations you are doing with it matters!
