@@ -1,6 +1,6 @@
 ## Shuffling
 
-Since we have our data distributed among several nodes, some data transfer will occur when we perform a ```groupBy``` or ```groupByKey```. For example:
+Since we have our data distributed among several nodes, some data transfer will occur when we perform a ```groupBy()``` or ```groupByKey()```. For example:
 
 ```scala
 val pairs = sc.parallelize(List((1, "one"), (2, "two"), (3, "three")))
@@ -54,7 +54,7 @@ Now comes the ```groupByKey()```. We will create now collections of values, wher
 
 We can try to ```reduce``` the data before the shuffle, reducing in this way the amount of data we have to send over the network.
 
-We can use ```reduceByKey```. ```reduceByKey``` can be thought of as a combination of first doing ```groupByKey``` and then reduce on all the values grouped per key. It's more efficient though, than using each separately. We'll see how in the following example.
+We can use ```reduceByKey()```. ```reduceByKey()``` can be thought of as a combination of first doing ```groupByKey()``` and then reduce on all the values grouped per key. It's more efficient though, than using each separately. We'll see how in the following example.
 
 ```scala
 def reduceByKey(func: (V, V) => V): RDD[(K, V)]
