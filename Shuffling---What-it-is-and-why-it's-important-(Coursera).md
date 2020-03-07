@@ -322,7 +322,7 @@ The code above will be very inefficient, since the ```join``` operation called e
 
 By default, this operation will hash all the keys of both datasets, sending elements with the same key hash across the network to the same machine, and then join together the elements with the same key on that machine. **Even though userData doesn't change**
 
-<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data10.png" alt="data10" width="800"/>
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data10.png" alt="data10" width="500"/>
 
 To fix this issue we need to use partitionBy on the big userData RDD at the start of the program
 
@@ -348,7 +348,7 @@ Since we called ```partitionBy``` when building ```userData```, Spark will now k
 
 In particular, when we call ```userData.join(events)```, Spark will shuffle only the *events RDD* (which was smaller than users), sending events with each particular ```UserID``` to the machine that contains the corresponding hash partition of userData. Visually:
 
-<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data11.png" alt="data11" width="800"/>
+<img src="/ignacio-alorre/Spark/blob/master/_img/coursera/data11.png" alt="data11" width="500"/>
 
 ### Back to Shuffling
 
