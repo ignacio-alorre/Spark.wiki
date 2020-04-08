@@ -566,6 +566,143 @@ Steps:
 
 * **16-** When the application has completed execution and all the necessary work has been finished, the Application Master deregisters from Resource Manager and shuts down, freeing its container for other purposes.
 
+### 20- Describe the run-time architecture of Spark.
+
+There are 3 important components of Runtime architecture of Apache Spark as described below.
+
+* Client process
+* Driver
+* Executor
+
+**Responsibilities of the client process component**
+
+The client process starts the driver program.
+
+For example, the client process can be a spark-submit script for running applications, a spark-shell script, or a custom application using Spark API. The client process prepares the classpath and all configuration options for the Spark application. It also passes application arguments, if any, to the application running on the driver.
+
+**Responsibilities of the driver component**
+
+The driver orchestrates and monitors the execution of a Spark application. There’s always one driver per Spark application.
+
+The driver is like a wrapper around the application. The driver and its subcomponents (the Spark context and scheduler ) are responsible for:
+
+* requesting memory and CPU resources from cluster managers
+* breaking application logic into stages and tasks
+* sending tasks to executors
+* collecting the results
+
+**Responsibilities of the executors**
+
+The executors, which is a JVM processes, accept tasks from the driver, execute those tasks, and return the results to the driver. Each executor has several task slots (or CPU cores) for running tasks in parallel.
+
+### 21- Describe Spark SQL
+
+Spark SQL is a Spark interface to work with Structured and Semi-Structured data (data that as defined fields i.e. tables). It provides abstraction layer called DataFrame and DataSet through with we can work with data easily. 
+
+One can say that DataFrame is like a table in a relational database. Spark SQL can read and write data in a variety of Structured and Semi-Structured formats like Parquets, JSON, Hive. This empowers us to load data and query it with SQL. we can also combine it with “regular” program code in Python, Java or Scala.
+
+### 22- Explain createOrReplaceTempView [TODO: enrich a little bit]
+
+It creates a temporary view using the given name. The lifetime of this temporary view is tied to the SparkSession that was used to create this Dataset.
+
+```scala
+val df = spark.read.csv("/home/hdadmin/titanic_data.txt")
+df.createOrReplaceTempView("titanicdata")
+```
+### 23- What are the various advantages of DataFrame over RDD in Apache Spark?
+
+Dataframes are distributed collections of data organized into named columns. It is conceptually similar to a table in a relational database.
+
+As in the case of RDDS, DataFrames are evaluated lazily (computation only happens when an action is required).
+
+### 23- What is a DataSet? What are its advantages over DataFrame and RDD?
+
+In Apache Spark, Datasets are an extension of DataFrame API. It offers object-oriented programming interface. Through Spark SQL, it takes advantage of Spark’s Catalyst optimizer by exposing e data fields to a query planner.
+
+In SparkSQL, Dataset is a data structure which is strongly typed and is a map to a relational schema. Also, represents structured queries with encoders.
+
+On-demand access to individual attributes without having to de-serialize an entire object is provided by an encoder. Spark SQL uses a SerDe framework, to make input-output time and space efficient. Due to encoder knows the schema of record, it became possible to achieve serialization as well as deserialization.
+
+Spark Dataset is structured and lazy query expression(lazy Evolution) that triggers the action. Internally dataset represents a logical plan. The logical plan tells the computational query that we need to produce the data. the logical plan is a base catalyst query plan for the logical operator to form a logical query plan. When we analyze this and resolve we can form a physical query plan.
+
+As Dataset introduced after RDD and DataFrame, it clubs the features of both. It offers the following similar features:
+
+1. The convenience of RDD.
+2. Performance optimization of DataFrame.
+3. Static type-safety of Scala.
+
+Hence, we have observed that Datasets provides a more functional programming interface to work with structured data.
+
+### 24- On what all basis can you differentiate RDD, DataFrame, and DataSet? [Not very complete]
+
+**DataFrame**: It is a data abstraction and domain-specific language (DSL) applicable on a structure and semi-structured data. DataFrames are distributed collection of data in the form of named columns and rows, so in some senses can be seen as a table in a relational database but with richer optimization. Each column may be different types (numeric, logical, factor, or character ).
+
+**RDD** is the representation of a set of records, immutable collection of objects with distributed computing. RDD is a large collection of data or RDD is an array of reference of partitioned objects. 
+
+**DataSet** in Apache Spark, Datasets are an extension of DataFrame API. It offers object-oriented programming interface. Through Spark SQL, it takes advantage of Spark’s Catalyst optimizer by exposing e data fields to a query planner.
+
+////////
+More complete: https://data-flair.training/blogs/apache-spark-rdd-vs-dataframe-vs-dataset/
+///////
+
+### 25- What is Apache Spark Streaming? How is the processing of streaming data archieved in Apache Spark?
+
+Data arriving continuously, in an unbounded sequence is a data stream. Continuously flowing input data is divided into discrete units with the help of streaming for further processing. Through Stream processing analyzing of streaming data is possible. Also, it is a low latency processing.
+
+Streaming offers scalable, high-throughput and fault-tolerant stream processing of live data streams. It is possible to do Data ingestion from many sources. For Example Apache Flume, Kafka, Amazon Kinesis or TCP sockets. By using complex algorithms that are expressed with high-level functions processing can do. For example reduce, map, join and window. Afterwards, processed data can push out to live dashboards, filesystems and databases.
+
+Streaming’s Key abstraction is Discretized Stream. It is also known as Spark DStream. A stream of data divided into small batches is represented by it. DStreams are built on Spark’s core data abstraction ”RDDs“
+
+### 26- What is the basic abstraction of Spark Streaming?
+
+A Discretized Stream (DStream). It is a continuous sequence of RDDs representing a continuous stream of data. DStreams can either create from live data (such as, data from HDFS, Kafka or Flume) or it can be generated by transformation existing DStreams using operations such as ```map()```, ```window()``` and ```reduceByKeyAndWindow()```.
+
+Internally, there are few basic properties by which DStreams is characterized:
+
+* DStream depends on the list of other DStreams.
+* A time interval at which the DStream generates an RDD
+* A function that is used to generate an RDD after each time interval
+
+### 27- Explain what are the various types of Transformation on DStream?
+
+There are two types of transformation on DStream.
+
+* **Stateless transformation**: In stateless transformation, the processing of each batch does not depend on the data of its previous batches.
+
+* **Stateful transformation**: Stateful transformation use data or intermediate results from previous batches to compute the result of the current batch.
+
+### 28- Explain the level of parallelism in Spark Streaming. Also, describe its need.
+
+In order to reduce the processing time, one need to increase the parallelism. In Spark Streaming, there are three ways to increase the parallelism:
+
+* **Increase the number of receivers**: If there are too many records for single receiver (single machine) to read in and distribute so that is bottleneck. So we can increase the no. of receiver depends on scenario.
+* **Re-partition the receive data**: If one is not in a position to increase the no. of receivers in that case redistribute the data by re-partitioning.
+* **Increase parallelism in aggregation**: ??
+
+### 29- Discuss Write Ahead logging (WAL) in Apache Spark Streaming.
+
+There are two types of failures in any Apache Spark job – Either the driver failure or the worker failure.
+
+When any **worker node fails**, the executor processes running in that worker node will kill, and the tasks which were scheduled on that worker node will be automatically moved to any of the other running worker nodes, and the tasks will accomplish.
+
+When the driver or master node fails, all of the associated worker nodes running the executors will be killed, what will release the data stored in each of the executors’ memory. In the case of files being read from reliable and fault tolerant file systems like HDFS, zero data loss is always guaranteed, as the data is ready to be read anytime from the file system. 
+However this is not always the case, so zero data loss is not always guaranteed, as the data will buffer in the executors’ memory until they get processed.
+
+Checkpointing can be used to ensure fault tolerance in Spark, by periodically saving the application data in specific intervals.
+
+To overcome this data loss scenario, Write Ahead Logging (WAL) has been introduced. With WAL enabled, the intention of the operation is first noted down in a log file, such that if the driver fails and is restarted, the noted operations in that log file can apply to the data. For sources that read streaming data, like Kafka or Flume, receivers will be receiving the data, and those will store in the executor’s memory. With WAL enabled, these received data will also store in the log files.
+
+WAL can enable by performing the below:
+
+* Setting the checkpoint directory, by using ```streamingContext.checkpoint(path)```
+* Enabling the WAL logging, by setting ```spark.stream.receiver.WriteAheadLog.enable to True```.
+
+### 30- What do you mean by Speculative execution in Apache Spark?
+
+It is a health check process which spot tasks runing slower than the median of successfully completed task in the task sheet. Such tasks are submitted to another worker. That new copy of the task will run in parallel, without shutting down the slow one.
+
+
+
 **Sources**
 
 * https://data-flair.training/blogs/apache-spark-interview-questions/
