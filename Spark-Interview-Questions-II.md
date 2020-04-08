@@ -532,6 +532,40 @@ Let's create and break down one of the simplest spark applications.
     spark.stop()
 ```
 
+Steps:
+
+* **1-** When submitting a Spark application via the cluster mode, spark-submit utility will interact with the Cluster Resource Manager to start the Application Master.
+
+* **2-** The Resource Manager gets responsibility for allocating the required container where the Application Master will be launched. Then Resource Manager launches the Application Master.
+
+* **3-** The Application Master registers itself on Resource Manager. Registration allows the client program to ask the Resource Manager for specific information which allows it to directly communicate with its own Application Master.
+
+* **4-** Next Spark Driver runs on the Application Master container(in case of cluster mode).
+
+* **5-** The driver implicitly converts user code that contains transformations and actions into a logical plan called DAG of RDDs. All RDDs are created on the Driver and do not do anything until action is called. On this step, Driver also performs optimizations such as pipelining transformations.
+
+* **6-** After that, it converts the DAG into a physical execution plan. After converting into a physical execution plan, it creates physical execution units called tasks under each stage.
+
+* **7-** Now the Driver talks to the Cluster Manager and negotiates the resources. Cluster Manager will then allocate containers and launches executors on all the allocated containers and assigns tasks to run on behalf of the Driver. When executors start, they register themselves with Driver. So, the Driver will have a complete view of executors that are executing the task.
+
+* **8-** At this point, the driver will send the tasks to the executors based on data placement. The cluster manager is responsible for the scheduling and allocation of resources across the worker machines forming the cluster. At this point, the Driver sends tasks to the Cluster Manager based on data placement.
+
+* **9-** Upon successful receipt of the containers, the Application Master launches the container by providing the Node Manager with a container configuration.
+
+* **10-** Inside the container, the user application code starts. It provides information (stage of execution, status) to Application Master.
+
+* **11-** So, on this step, we will start executing our code. Our first RDD will be created by reading the data from HDFS into different partitions on different nodes in parallel. So each node will have a subset of the data.
+
+* **12-** After reading the data we have two map transformations that will be executing in parallel on each partition.
+
+* **13-** Then we have a reduceByKey transformation, it's not a standard pipe operation like map hence it will create an additional stage. It combines the records with the same keys, then it moves data between nodes(shuffle) and partitions to combine the same record's keys.
+
+* **14-** Then we have the action operation -- writing back to HDFS, which will trigger the whole DAG execution.
+
+* **15-** During the user application execution, the client communicates with the Application Master to obtain the status of the application.
+
+* **16-** When the application has completed execution and all the necessary work has been finished, the Application Master deregisters from Resource Manager and shuts down, freeing its container for other purposes.
+
 **Sources**
 
 * https://data-flair.training/blogs/apache-spark-interview-questions/
