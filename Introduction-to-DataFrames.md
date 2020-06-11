@@ -22,7 +22,7 @@ Now let's union those dataframes
 
 ```scala
 val scoresRegionDf = scoresSector1Df.union(scoresSector2Df)
-\\ org.apache.spark.sql.Dataset[org.apache.spark.sql.Row] = [score: int, name: string]
+//org.apache.spark.sql.Dataset[org.apache.spark.sql.Row] = [score: int, name: string]
 
 scoresRegionDf.show
 +-----+------+
