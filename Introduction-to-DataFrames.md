@@ -136,3 +136,84 @@ scoreSum.show
 +----------+
 ```
 
+### createOrReplaceTempView()
+
+Consist on registering a DataFrame as a temp view, so we can query it using SQL
+
+```scala
+scoresRegionDf.createOrReplaceTempView("scoresRegionVw")
+
+val filterScore = spark.sql("""
+  SELECT *
+  FROM scoresRegionVw
+  WHERE name in ("Barney", "Vicky")
+""")
+
+filterScore.show()
+
++-----+------+
+|score|  name|
++-----+------+
+|    5|Barney|
+|    7| Vicky|
++-----+------+
+```
+
+### Explode()
+
+It is used to flatten columns in a dataframe which type is a sequence:
+
+```scala
+import org.apache.spark.sql.functions._
+
+val tripsDf = Seq(
+  ("green", Seq("Gijon", "Leon", "Madrid")),
+  ("red", Seq("Gijon", "Vegadoe", "Vigo")),
+  ("blue", Seq("Gijon", "Santander", "Bilbao"))
+).toDF("line", "stations")
+
+tripsDf.show(20, false)
++-----+--------------------------+
+|line |stations                  |
++-----+--------------------------+
+|green|[Gijon, Leon, Madrid]     |
+|red  |[Gijon, Vegadoe, Vigo]    |
+|blue |[Gijon, Santander, Bilbao]|
++-----+--------------------------+
+
+val expldStationsDf = tripsDf.select($"line",explode($"stations").alias("station"))
+// exploded: org.apache.spark.sql.DataFrame = [line: string, station: string]
+
+expldStationsDf.show()
++-----+---------+
+| line|  station|
++-----+---------+
+|green|    Gijon|
+|green|     Leon|
+|green|   Madrid|
+|  red|    Gijon|
+|  red|  Vegadoe|
+|  red|     Vigo|
+| blue|    Gijon|
+| blue|Santander|
+| blue|   Bilbao|
++-----+---------+
+```
+
+### Group() and Agg()
+
+Collecting in a single column values from ```columnB``` which have in common ```columnA```
+
+```scala
+val grpStationsDf = expldStationsDf.groupBy("line").agg(collect_list($"station") as "stations")
+// grpStationsDf: org.apache.spark.sql.DataFrame = [line: string, stations: array<string>]
+
+grpStationsDf.show(20,false)
++-----+--------------------------+
+|line |stations                  |
++-----+--------------------------+
+|green|[Gijon, Leon, Madrid]     |
+|red  |[Gijon, Vegadoe, Vigo]    |
+|blue |[Gijon, Santander, Bilbao]|
++-----+--------------------------+
+```
