@@ -18,7 +18,7 @@ val scoresSector2Df = Seq(
 ).toDF("score", "name")
 ``` 
 
-### Union()
+## Union()
 
 Now let's union those dataframes
 
@@ -42,7 +42,7 @@ scoresRegionDf.show
 +-----+------+
 ```
 
-### Select()
+## Select()
 
 Selects a subset of the dataframe columns
 
@@ -65,7 +65,7 @@ scoresRegionDf.select("score").show
 +-----+
 ```
 
-### Filter()
+## Filter()
 
 Select a subset of the dataframe rows
 
@@ -80,7 +80,7 @@ scoresRegionDf.filter($"name" === "Barney" || $"name" === "Vicky").show
 +-----+------+
 ```
 
-### Where()
+## Where()
 
 This clause is equivalent to filter()
 
@@ -95,9 +95,7 @@ scoresRegionDf.where($"name" === "Barney" || $"name" === "Vicky").show
 +-----+------+
 ```
 
-###
-
-### Sort()
+## Sort()
 
 Sort the rows in the dataframe based on the values of a given column
 
@@ -120,7 +118,7 @@ scoresRegionDf.sort($"name".asc).show
 +-----+------+
 ```
 
-### Agg()
+## Agg()
 
 Used to sum values. It will return a single row dataframe
 
@@ -136,7 +134,7 @@ scoreSum.show
 +----------+
 ```
 
-### createOrReplaceTempView()
+## createOrReplaceTempView()
 
 Consist on registering a DataFrame as a temp view, so we can query it using SQL
 
@@ -159,7 +157,7 @@ filterScore.show()
 +-----+------+
 ```
 
-### Explode()
+## Explode() List
 
 It is used to flatten columns in a dataframe which type is a sequence:
 
@@ -216,4 +214,43 @@ grpStationsDf.show(20,false)
 |red  |[Gijon, Vegadoe, Vigo]    |
 |blue |[Gijon, Santander, Bilbao]|
 +-----+--------------------------+
+```
+
+## Explode() Map
+
+```scala
+val sensorsMapDf = Seq(
+  ("sensor1", Map("T" -> 26, "H" -> 30, "B" -> 1000)),
+  ("sensor2", Map("T" -> 25, "H" -> 30, "B" -> 1100)),
+  ("sensor3", Map("T" -> 26, "H" -> 30, "B" -> 1000))
+).toDF("sensor", "measures")
+
+val explSensorDf = sensorsMapDf.select($"sensor", explode_outer($"measures"))
+// explSensorDf: org.apache.spark.sql.DataFrame = [sensor: string, key: string ... 1 more field]
+
+explSensorDf.show(false)
+
++-------+---+-----+
+|sensor |key|value|
++-------+---+-----+
+|sensor1|T  |26   |
+|sensor1|H  |30   |
+|sensor1|B  |1000 |
+|sensor2|T  |25   |
+|sensor2|H  |30   |
+|sensor2|B  |1100 |
+|sensor3|T  |26   |
+|sensor3|H  |30   |
+|sensor3|B  |1000 |
++-------+---+-----+
+
+explSensorDf.groupBy($"sensor").pivot("key").agg(first("value")).show(false)
+
++-------+----+---+---+
+|sensor |B   |H  |T  |
++-------+----+---+---+
+|sensor1|1000|30 |26 |
+|sensor3|1000|30 |26 |
+|sensor2|1100|30 |25 |
++-------+----+---+---+
 ```
