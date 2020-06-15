@@ -290,19 +290,20 @@ sensorsDf.show
 
 val columnsToMap = Seq("temperature", "humidity", "brightness")
 
-val colsAsMap = columnsToMap.foldLeft(sensorsDf.withColumn("measures", lit(null)))((df,column) => df.withColumn("measures", when(col("measures").isNull,map(lit(column), col(column))).otherwise(mergeMapUdf( col("measures"), map(lit(column), col(column))))))
+val colsAsMap = columnsToMap.foldLeft(sensorsDf.withColumn("measures", lit(null)))((df,column) => df.withColumn("measures", when(col("measures").isNull,map(lit(column), col(column))).otherwise(mergeMapUdf( col("measures"), map(lit(column), col(column))))).drop(col(column)))
 
-colsAsMap .show(false)
-+-------+-----------+--------+----------+----------------------------------------------------------+
-|sensor |temperature|humidity|brightness|measures                                                  |
-+-------+-----------+--------+----------+----------------------------------------------------------+
-|sensor1|26         |30      |1000      |Map(temperature -> 26, humidity -> 30, brightness -> 1000)|
-|sensor2|25         |30      |1100      |Map(temperature -> 25, humidity -> 30, brightness -> 1100)|
-|sensor3|26         |30      |1000      |Map(temperature -> 26, humidity -> 30, brightness -> 1000)|
-|sensor1|28         |32      |1200      |Map(temperature -> 28, humidity -> 32, brightness -> 1200)|
-|sensor2|29         |35      |1500      |Map(temperature -> 29, humidity -> 35, brightness -> 1500)|
-|sensor3|27         |33      |1300      |Map(temperature -> 27, humidity -> 33, brightness -> 1300)|
-+-------+-----------+--------+----------+----------------------------------------------------------+
+colsAsMap.show(false)
+
++-------+----------------------------------------------------------+
+|sensor |measures                                                  |
++-------+----------------------------------------------------------+
+|sensor1|Map(temperature -> 26, humidity -> 30, brightness -> 1000)|
+|sensor2|Map(temperature -> 25, humidity -> 30, brightness -> 1100)|
+|sensor3|Map(temperature -> 26, humidity -> 30, brightness -> 1000)|
+|sensor1|Map(temperature -> 28, humidity -> 32, brightness -> 1200)|
+|sensor2|Map(temperature -> 29, humidity -> 35, brightness -> 1500)|
+|sensor3|Map(temperature -> 27, humidity -> 33, brightness -> 1300)|
++-------+----------------------------------------------------------+
 
 ```
 
