@@ -225,6 +225,14 @@ val sensorsMapDf = Seq(
   ("sensor3", Map("T" -> 26, "H" -> 30, "B" -> 1000))
 ).toDF("sensor", "measures")
 
++-------+--------------------------------+
+|sensor |measures                        |
++-------+--------------------------------+
+|sensor1|Map(T -> 26, H -> 30, B -> 1000)|
+|sensor2|Map(T -> 25, H -> 30, B -> 1100)|
+|sensor3|Map(T -> 26, H -> 30, B -> 1000)|
++-------+--------------------------------+
+
 val explSensorDf = sensorsMapDf.select($"sensor", explode_outer($"measures"))
 // explSensorDf: org.apache.spark.sql.DataFrame = [sensor: string, key: string ... 1 more field]
 
@@ -254,3 +262,47 @@ explSensorDf.groupBy($"sensor").pivot("key").agg(first("value")).show(false)
 |sensor2|1100|30 |25 |
 +-------+----+---+---+
 ```
+
+### Merge columns into a Map
+
+```scala
+val sensorsDf = Seq(
+  ("sensor1", 26, 30, 1000),
+  ("sensor2", 25, 30, 1100),
+  ("sensor3", 26, 30, 1000),
+  ("sensor1", 28, 32, 1200),
+  ("sensor2", 29, 35, 1500),
+  ("sensor3", 27, 33, 1300)
+).toDF("sensor", "temperature", "humidity", "brightness")
+
+sensorsDf.show
+
++-------+-----------+--------+----------+
+| sensor|temperature|humidity|brightness|
++-------+-----------+--------+----------+
+|sensor1|         26|      30|      1000|
+|sensor2|         25|      30|      1100|
+|sensor3|         26|      30|      1000|
+|sensor1|         28|      32|      1200|
+|sensor2|         29|      35|      1500|
+|sensor3|         27|      33|      1300|
++-------+-----------+--------+----------+
+
+val columnsToMap = Seq("temperature", "humidity", "brightness")
+
+val colsAsMap = columnsToMap.foldLeft(sensorsDf.withColumn("measures", lit(null)))((df,column) => df.withColumn("measures", when(col("measures").isNull,map(lit(column), col(column))).otherwise(mergeMapUdf( col("measures"), map(lit(column), col(column))))))
+
+colsAsMap .show(false)
++-------+-----------+--------+----------+----------------------------------------------------------+
+|sensor |temperature|humidity|brightness|measures                                                  |
++-------+-----------+--------+----------+----------------------------------------------------------+
+|sensor1|26         |30      |1000      |Map(temperature -> 26, humidity -> 30, brightness -> 1000)|
+|sensor2|25         |30      |1100      |Map(temperature -> 25, humidity -> 30, brightness -> 1100)|
+|sensor3|26         |30      |1000      |Map(temperature -> 26, humidity -> 30, brightness -> 1000)|
+|sensor1|28         |32      |1200      |Map(temperature -> 28, humidity -> 32, brightness -> 1200)|
+|sensor2|29         |35      |1500      |Map(temperature -> 29, humidity -> 35, brightness -> 1500)|
+|sensor3|27         |33      |1300      |Map(temperature -> 27, humidity -> 33, brightness -> 1300)|
++-------+-----------+--------+----------+----------------------------------------------------------+
+
+```
+
