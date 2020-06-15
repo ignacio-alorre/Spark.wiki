@@ -288,8 +288,11 @@ sensorsDf.show
 |sensor3|         27|      33|      1300|
 +-------+-----------+--------+----------+
 
-val columnsToMap = Seq("temperature", "humidity", "brightness")
+val columnsToMap = List("temperature", "humidity", "brightness").flatMap(colName =>  List(lit(colName) , col(colName) ))
+val colsAsMap = sensorsDf.withColumn("measures", map(colToMap: _ *))
 
+// Another option, more complex but can drop used columns 
+def mergeMapUdf= udf((map1: Map[String, Int], map2: Map[String, Int])=> map1 ++ map2)
 val colsAsMap = columnsToMap.foldLeft(sensorsDf.withColumn("measures", lit(null)))((df,column) => df.withColumn("measures", when(col("measures").isNull,map(lit(column), col(column))).otherwise(mergeMapUdf( col("measures"), map(lit(column), col(column))))).drop(col(column)))
 
 colsAsMap.show(false)
