@@ -65,10 +65,10 @@ namesDF.show
 import org.apache.spark.sql.Row
 import org.apache.spark.sql.types.{StructType, StringType, IntegerType}
 
-val data = Seq(Row(Row("Roger ","","Rabbit"),"M",200),
+val data = Seq(Row(Row("Roger","","Rabbit"),"M",200),
   Row(Row("Jon","Jackson",""),"M",300),
-  Row(Row("Trevor ","","Tantelli"),"M",1000),
-  Row(Row("Maria ","Mine","Miller"),"F",120),
+  Row(Row("Trevor","","Tantelli"),"M",1000),
+  Row(Row("Maria","Mine","Miller"),"F",120),
   Row(Row("Franklin","Fred","Ferdinan"),"F",80)
 )
 
@@ -96,10 +96,10 @@ df.show(false)
 +------------------------+------+-----+
 |name                    |gender|score|
 +------------------------+------+-----+
-|[Roger ,,Rabbit]        |M     |200  |
+|[Roger,,Rabbit]        |M     |200  |
 |[Jon,Jackson,]          |M     |300  |
-|[Trevor ,,Tantelli]     |M     |1000 |
-|[Maria ,Mine,Miller]    |F     |120  |
+|[Trevor,,Tantelli]     |M     |1000 |
+|[Maria,Mine,Miller]    |F     |120  |
 |[Franklin,Fred,Ferdinan]|F     |80   |
 +------------------------+------+-----+
 
