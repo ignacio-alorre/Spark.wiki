@@ -23,7 +23,7 @@ Assume we have an RDD of the purchases that users of the Swiss train company's, 
 val purchasesRDD: RDD[CFFPurchase] = sc.textFile(...)
 ```
 
-**Goal**: Calculate to things: how many trips, and how much money was spent by each individual customer over the course of the month
+**Goal**: Calculate two things: how many trips, and how much money was spent by each individual customer over the course of the month
 
 ```scala
 // Returns: Arra[(Int, (Int, Double))]
