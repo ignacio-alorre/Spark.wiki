@@ -142,6 +142,6 @@ These five properties correspond to the follwoing five methods available to the 
 The wide dependencies cannot be known fully before the data is evaluated. In contrast to the ```coalesce``` operation, data is partitioned
 according to its value. 
 
-<img src="/ignacio-alorre/Spark/blob/master/_img/rdd/img1.png" alt="img1" width="600"/>
+<img src="/ignacio-alorre/Spark/blob/master/_img/rdd/img2.png" alt="img2" width="600"/>
 
 * ```join``` function can have wide or narrow dependencies depending on how the two parent RDD are partitioned
