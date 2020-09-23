@@ -1,3 +1,19 @@
+### How Spark Works
+* [Spark Model of Parallel Computing: RDDs](https://github.com/ignacio-alorre/Spark/wiki/Spark-Model-of-Parallel-Computing:-RDDs)
+  * Lazy Evaluation
+  * In-Memory Persistence and Memory Management
+  * Immutability and the RDD Interface
+  * Types of RDDs
+  * Functions on RDDs: Transformations Versus Actions
+  * Wide Versus Narrow Dependencies
+* [Spark Job Scheduling]() TODO
+  * Resource Allocation Across Applications
+  * The Spark Application
+* [The Anatomy of a Spark Job]() TODO
+  * The DAG
+  * Jobs
+  * Stages
+  * Tasks
 
 ### Effective Transformations
 
