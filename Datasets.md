@@ -198,14 +198,3 @@ def setupUDAFs(sqlCtx: SQLContext) = {
 * These query plans tend to be the result of iterative algorithms like, graph algorithms or machine learning algorithms
 
 * One simple workaround for this is converting the data to an RDD and back to DataFrame/Dataset at the end of each iteration
-
-
-
-
-### Logical and Physical Plans
-
-### Code Generation
-
-### Large Query Plans and Iterative Algorithm
-
-
