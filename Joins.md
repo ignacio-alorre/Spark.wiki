@@ -2,15 +2,15 @@
 
 Joins in general are expensive since they require that corresponding keys from each RDD are located at the same partition so that they can be combined locally. If the RDDs do not have known partitioners, they will need to be shuffled so that both RDDs share a partitioner, and data with the same keys lives in the same partitions
 
-[img]
+<img src="/ignacio-alorre/Spark/blob/master/_img/joins/img1.png" alt="img1" width="600"/>
 
 If they have the same partitioner, the data may be colocated as in the figure below, to avoid network transfer. 
 
-[img]
+<img src="/ignacio-alorre/Spark/blob/master/_img/joins/img2.png" alt="img2" width="600"/>
 
 Regardless of whether the partitioners are the same, if one (or both) of the RDDs have a known partitioner only a narrow dependency is created, as in figure below.
 
-[img]
+<img src="/ignacio-alorre/Spark/blob/master/_img/joins/img3.png" alt="img3" width="600"/>
 
 As with most key/value operations, the cost of the join increases with the number of keys and the distance the records have to travel in order to get to their correct partition
 
@@ -98,7 +98,7 @@ def joinScoresWithAddress3(scoreRDD: RDD[(Long, Double)],
    bestScoreData.join(addressRDD)
 }
 ```
-img
+<img src="/ignacio-alorre/Spark/blob/master/_img/joins/img4.png" alt="img4" width="600"/>
 
 * Always persist after repartitioning
 
@@ -110,7 +110,7 @@ img
 
 * Sometimes Spark SQL will be smart enough to configure the broadcast join itself; in Spark SQL this is controlled with ```spark.sql.autoBroadcastJoinThreshold``` and ```spark.sql.broadcastTimeout```
 
-img
+<img src="/ignacio-alorre/Spark/blob/master/_img/joins/img5.png" alt="img5" width="600"/>
 
 * **Note**: Spark Core does not have an implementation of the broadcast hash join. Instead, we can manually implement a version of the broadcast hash join by collecting the smaller RDD to the driver as a map, then broadcasting the result, and using ```mapPartitions``` to combine the elements.
 
@@ -158,6 +158,10 @@ def manualBroadCastHashJoin[K : Ordering : ClassTag, V1 : ClassTag,
 
 * While self joins are supported, you must alias the fields you are interested in to different names beforehand, so they can be accessed.
 
+Below are the tables which are going to be used for the following join examples
+
+<img src="/ignacio-alorre/Spark/blob/master/_img/joins/img6.png" alt="img6" width="600"/>
+
 * Spark's supported join types are *inner*, *left_outer*, *left_anti*, *right_outer*, *full_outer* and *left_semi*. With the exception of *left_semi* these join types all join the two tables, but they behave differently when handling rows that do not have keys in both tables
 
 * The **Inner Join** is both the default. It requires that the key be present in both tables, or the result is dropped.
@@ -170,7 +174,7 @@ df1.join(df2, df1("name") === df2("name"))
 df1.join(df2, df1("name") === df2("name"), "inner")
 ```
 
-img
+<img src="/ignacio-alorre/Spark/blob/master/_img/joins/img7.png" alt="img7" width="600"/>
 
 * **Left Outer Join** will produce a table with all of the keys from the left table, and any rows without matching keys in the right table will have null values in the fields that would be populated by the right table. Right outer joins are the same, but with the requirements reversed.
 
@@ -179,18 +183,18 @@ img
 df1.join(df2, df1("name") === df2("name"), "left_outer")
 ```
 
-img
+<img src="/ignacio-alorre/Spark/blob/master/_img/joins/img8.png" alt="img8" width="600"/>
 
 ```scala
 // Right outer join explicit
 df1.join(df2, df1("name") === df2("name"), "right_outer")
 ```
 
-img
+<img src="/ignacio-alorre/Spark/blob/master/_img/joins/img9.png" alt="img9" width="600"/>
 
 * To keep all records from both tables you can use the fill outer join, which results in
 
-img
+<img src="/ignacio-alorre/Spark/blob/master/_img/joins/img10.png" alt="img10" width="600"/>
 
 * Left semi joins and left anti joins are the only kinds of joins that only have values from the left table. A left semi join is the same as filtering  the left table for only rows with keys present in the right table.
 
@@ -201,9 +205,40 @@ img
 df1.join(df2, df1("name") === df2("name"), "left_semi")
 ````
 
-img
+<img src="/ignacio-alorre/Spark/blob/master/_img/joins/img11.png" alt="img11" width="600"/><br>
 
-img
+<img src="/ignacio-alorre/Spark/blob/master/_img/joins/img12.png" alt="img12" width="600"/>
 
 ### Self Joins
+
+Self joins are supported on DataFrames, but we end up with duplicated columns names. So that you can access the results, you need to alias the DataFrames to different names. Otherwise you will be unable to select the columns due to name collision. Once you've aliased each DataFrame, in the result you can access the individual columns for each DataFrame with dfName.colName
+
+```scala
+// Self join
+val joined = df.as("a").join(df.as("b")).where($"a.name" === $"b.name")
+```
+
+### Broadcast hash joins
+
+* You can see the type of join being performed by calling ```queryExecution.executedPlan```
+* As with core Spark, if one of the tables is much smaller than the other you may want a broadcast hash join. You can hint to Spark SQL that a given DF should be broadcast for join by calling broadcast on the DataFrame before joining it ```df1.join(broadcast(df2), "key")```
+* Spark also automatically uses the ```spark.sql.conf.autoBroadcastJoinThreshold``` to determine if a table should be broadcast 
+
+## Dataset Joins
+
+* Joining Datasets is done with ```joinWith``` and this behaves similarly to a regular relational join, except the result is a tuple of the different record type as shown below.
+
+* This is somewhat more awkward to work with after the join, but also does make self joins, much easier as you don't need to alias the columns first
+
+```scala
+// Joining two Datasets
+val result: Dataset[(RawPanda, CoffeeShop)] = pandas.joinWith(coffeeShops, $"zip" === $"zip")
+
+// Self Join a Dataset
+val result: Dataset[(RawPanda, RawPanda)] = pandas.joinWith(pandas, $"zip" === $"zip")
+```
+
+* Using a self join and a lit(true), you can produce the cartesian product of your Dataset, which can be useful but also illustrates how joins (especially self joins) can easily result in unworkable data sizes.
+
+* As with DataFrames you can specify the type of join desired (```inner```, ```left_outer```, ```right_outer```, ```left_semi```)
 
