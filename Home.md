@@ -1,21 +1,42 @@
-### How Spark Works
-* [Spark Model of Parallel Computing: RDDs](https://github.com/ignacio-alorre/Spark/wiki/Spark-Model-of-Parallel-Computing:-RDDs)
-  * Lazy Evaluation
-  * In-Memory Persistence and Memory Management
-  * Immutability and the RDD Interface
-  * Types of RDDs
-  * Functions on RDDs: Transformations Versus Actions
-  * Wide Versus Narrow Dependencies
+## How Spark Works
+
+* [Features and Concepts]() TODO
+
+* [Architecture ]()TODO
+
 * [Spark Job Scheduling]() TODO
   * Resource Allocation Across Applications
   * The Spark Application
+
 * [The Anatomy of a Spark Job]() TODO
   * The DAG
   * Jobs
   * Stages
   * Tasks
 
-### Effective Transformations
+## Spark SPIs
+
+* [RDDs](https://github.com/ignacio-alorre/Spark/wiki/Spark-Model-of-Parallel-Computing:-RDDs)
+  * Lazy Evaluation [Remove]
+  * In-Memory Persistence and Memory Management [Remove]
+  * Immutability and the RDD Interface
+  * Types of RDDs
+  * Functions on RDDs: Transformations Versus Actions
+  * Wide Versus Narrow Dependencies
+
+* [Dataframes]() TODO
+Take parts from DataFrames, Datasets and Spark SQL 
+
+from existing information related with Spark from other other wikipages
+
+* [Datasets]()
+Take parts from DataFrames, Datasets and Spark SQL 
+
+* [RDDs vs Dataframes vs Datasets]
+
+## Working with Key/Value Data (TODO: divide into topics, and complete the pending part)
+
+## Effective Transformations
 
 * [Narrow Versus Wide Transformations](https://github.com/ignacio-alorre/Spark/wiki/Narrow-Vs-Wide-Transformations)
   * Implications for Performance
@@ -43,4 +64,8 @@
   * Cases for Reuse
   * Deciding if Recompute Is Inexpensive Enough
   * Types of Reuse: Cache, Persist, Checkpoint, Shuffle Files
+
+## Joins [divide into topics]
+
+## Interview Questions
 
