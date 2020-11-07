@@ -1,4 +1,4 @@
-## How Spark Works
+## 1- How Spark Works
 
 * [Features and Concepts]() TODO
 
@@ -14,7 +14,7 @@
   * Stages
   * Tasks
 
-## Spark SPIs
+## 2- Spark APIs
 
 * [RDDs](https://github.com/ignacio-alorre/Spark/wiki/Spark-Model-of-Parallel-Computing:-RDDs)
   * Lazy Evaluation [Remove]
@@ -34,9 +34,20 @@ Take parts from DataFrames, Datasets and Spark SQL
 
 * [RDDs vs Dataframes vs Datasets]
 
-## Working with Key/Value Data (TODO: divide into topics, and complete the pending part)
+## 3- Working with Key/Value Data (TODO: Complete the pending part and add images where required, it is still unfinished this topic)
 
-## Effective Transformations
+* The Goldilocks Example
+* Actions on Key/Value Pairs
+* What's so Dangerous About the groupByKey Function
+* Choosing an Aggregation Operation
+* Multiple RDD operations
+* Partitioners and Key/Value Data
+* Dictionary of Ordered RDD operations
+* Secondary sort and repartitionAndSortWithinPartitions
+* Straggler Detection and Unbalanced Data
+
+
+## 4- Effective Transformations
 
 * [Narrow Versus Wide Transformations](https://github.com/ignacio-alorre/Spark/wiki/Narrow-Vs-Wide-Transformations)
   * Implications for Performance
@@ -65,7 +76,11 @@ Take parts from DataFrames, Datasets and Spark SQL
   * Deciding if Recompute Is Inexpensive Enough
   * Types of Reuse: Cache, Persist, Checkpoint, Shuffle Files
 
-## Joins [divide into topics]
+## 5- Joins [divide into topics]
 
-## Interview Questions
+* Core Spark Joins
+* Spark SQL Joins
 
+## 6- Interview Questions
+* Block 1
+* Block 2
