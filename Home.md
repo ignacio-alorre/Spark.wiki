@@ -16,10 +16,10 @@
 
 ## 2- Spark APIs
 
-* [RDDs](https://github.com/ignacio-alorre/Spark/wiki/RDDs#Lazy Evaluation)
+* [RDDs](https://github.com/ignacio-alorre/Spark/wiki/RDDs)
   * Lazy Evaluation [Remove]
   * In-Memory Persistence and Memory Management [Remove]
-  * [Immutability and the RDD Interface]()
+  * [Immutability and the RDD Interface](https://github.com/ignacio-alorre/Spark/wiki/RDDs#Immutability and the RDD Interface)
   * Types of RDDs
   * Functions on RDDs: Transformations Versus Actions
   * Wide Versus Narrow Dependencies
