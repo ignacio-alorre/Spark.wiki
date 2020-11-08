@@ -1,6 +1,11 @@
 ## 1- How Spark Works
 
-* [Features and Concepts]() TODO
+* [Features and Concepts](https://github.com/ignacio-alorre/Spark/wiki/Features-and-Components)
+  * [Lazy Evaluation](https://github.com/ignacio-alorre/Spark/wiki/Features-and-Components#lazy-evaluation)
+  * [In Memory Persistence And Memory Management](https://github.com/ignacio-alorre/Spark/wiki/Features-and-Components#in-memory-persistence-and-memory-management)
+  * [Reliability - Fault Tolerance]()
+  * [Execution in Parallel]()
+  * [In Memory Computation]()
 
 * [Architecture ]()TODO
 
