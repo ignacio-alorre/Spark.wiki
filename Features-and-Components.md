@@ -1,6 +1,4 @@
-## Main features
-
-### Lazy Evaluation
+## Lazy Evaluation
 
 * Other systems for in-memory storage are based on "fine-grained" updates to mutable objects, i.e., calls to a particular cell in a table by storing intermediate results.
 
@@ -32,7 +30,7 @@
 
 * **Note**: Because of lazy evaluation, stack traces from failed Spark jobs (specially when embedded in larger systems) will often appear to fail consistently at the point of the action, even if the problem in the logic occurs in a transformation much earlier in the program.
 
-### In-Memory persistence and Memory Management
+## In-Memory persistence and Memory Management
 
 * The greatest Spark's performance advantage over MapReduce occurs when repeated computations is required. Much of this performance increase is due to Spark's use of in-memory persistence.
 
