@@ -49,6 +49,17 @@ Spark offers three options for memory management:
 
 The ```persist()``` function in the RDD lets the user control how the RDD is stored. By default, ```persist()``` stores an RDD as deserialized objects in memory, but the user can pass one of the numerous storage options to the ```persist()``` function to control how the RDD is stored.
 
+## Reliability - Fault Tolerance [TODO]
+
+Spark operates on data in fault-tolerant file systems like HDFS and S3. Basic fault-tolerant semantic of Spark are:
+
+* Since Apache Spark RDD is an immutable dataset, each Spark RDD remembers the lineage of the deterministic operation that was used on fault-tolerance input dataset to create it
+* If due to a worker node failure any partition of an RDD is lost, then the partition can be re-computed from the original fault-tolerant dataset using the lineage of operations
+
+To achieve fault tolerance for all the generated RDDs, the achieved data replicates among multiple Spark executors in worker nodes in the cluster 
+
+
+
 
 **Main features of Spark**
 
