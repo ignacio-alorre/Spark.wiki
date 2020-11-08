@@ -141,12 +141,41 @@ There are two types of transformations:
 
 * **Wide transformation** - In wide transformation, all the elements that are required to compute the records in the single partition may live in many partitions of parent RDD.
 
-
-
 <img src="/ignacio-alorre/Spark/blob/master/_img/tutorial/intr4.png" alt="intr4" width="800"/>
+
+
+## Spark vs MapReduce
+
+Spark performs from 10x to 100x times faster than MapReduce. Here are some of the reasons:
+
+1. One of the main limitations of **MapReduce** is that it **persists** the **full dataset** to **HDFS after running each job**. This is very expensive, because it incurs both three times (for replication) the size of the dataset in disk I/O and a similar amount of network I/O. **Spark** takes a more holistic view of a pipeline of operations. When the **output of** an **operation needs to be fed into another operation**, Spark **passes** the **data directly** without writing to persistent storage. This is an innovation over MapReduce that came from Microsoft's Dryad paper, and is not original to Spark.
+
+2. The main innovation of **Spark** was to introduce an **in-memory caching abstraction**. This makes Spark **ideal** for **workloads** where **multiple operations access the same input data**. Users can instruct Spark to cache input data sets in memory, so they don't need to be read from disk for each operation.
+
+3. What about Spark jobs that would boil down to a single MapReduce job? In many cases also these run faster on Spark than on MapReduce. The primary advantage **Spark** has here is that it can **launch tasks much faster**. **MapReduce starts a new JVM for each task**, which can take seconds with loading JARs, JITing, parsing configuration XML, etc. **Spark keeps** an **executor JVM running on each node**, so launching a task is simply a matter of making an RPC to it and passing a Runnable to a thread pool, which takes in the single digits of milliseconds.
+
+4. Spark uses "lazy evaluation" to form a directed acyclic graph (DAG) of consecutive computation stages. In this way, the execution plan can be optimized, e.g. to minimize shuffling data around. In contrast this should be done manually in MapReduce by tuning each MR step
+
+
+Lastly, a common misconception probably worth mentioning is that Spark somehow runs entirely in memory while MapReduce does not. This is simply not the case. Spark's shuffle implementation works very similarly to MapReduce's: each record is serialized and written out to disk on the map side and then fetched and deserialized on the reduce side.
+
+
+**When to use MapReduce**<br>
+* Linear Processing of large Dataset
+* No intermediate Solution required
+
+**When to use Apache Spark**<br>
+* Fast and interactive data processing
+* Joining Datasets
+* Graph processing
+* Iterative jobs
+* Real-time processing
+* Machine Learning
 
 Sources:
 
+* https://www.xplenty.com/blog/apache-spark-vs-hadoop-mapreduce/
+* https://www.quora.com/What-makes-Spark-faster-than-MapReduce/answer/Sandy-Ryza?ch=10&share=58fbd419&srid=388l
 * https://www.youtube.com/watch?v=VSbU7bKfNkA&list=PL9ooVrP1hQOGyFc60sExNX1qBWJyV5IMb&index=2&t=0s
 * https://spark.apache.org/docs/latest/rdd-programming-guide.html#resilient-distributed-datasets-rdds
 * https://data-flair.training/blogs/spark-rdd-operations-transformations-actions/
