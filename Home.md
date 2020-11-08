@@ -21,8 +21,8 @@
   * In-Memory Persistence and Memory Management [Remove]
   * [Immutability and the RDD Interface](https://github.com/ignacio-alorre/Spark/wiki/RDDs#immutability-and-the-rdd-interface)
   * [Types of RDDs](https://github.com/ignacio-alorre/Spark/wiki/RDDs#types-of-rdds)
-  * [Functions on RDDs: Transformations Versus Actions](https://github.com/ignacio-alorre/Spark/wiki/RDDs#functions-on-rDDs:-transformations-versus-actions)
-  * [Wide Versus Narrow Dependencies](https://github.com/ignacio-alorre/Spark/wiki/RDDs#wide-versus-narrow-dependencies)
+  * [Functions on RDDs: Transformations Versus Actions](https://github.com/ignacio-alorre/Spark/wiki/RDDs#functions-on-rdds-transformations-vs-actions)
+  * [Wide Versus Narrow Dependencies](https://github.com/ignacio-alorre/Spark/wiki/RDDs#wide-vs-narrow-dependencies)
 
 * [Dataframes]() TODO
 Take parts from DataFrames, Datasets and Spark SQL 
