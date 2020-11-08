@@ -1,4 +1,55 @@
-**Spark Features**
+## Apache Spark Architecture
+
+**Spark Master**<br>
+When we run Spark in a Standalone mode, a Master node first needs to be started which can be done by executing:   
+
+```
+./sbin/start-master.sh 
+```
+
+This creates a Master node on the machine where the command is executed. Once the master node starts, it gives the Spark URL of the form: spark://HOST: PORT which can be used to start the Worked Nodes. 
+
+**Spark Worker**<br>
+Several worker nodes can be started on different machines on the cluster using the command:  
+
+```
+./sbin/start-slave.sh <master-spark-URL>
+```
+
+**Spark Driver**<br>
+Driver is the process that runs the main() function of the application and also creates the SparkContext. A driver is a separate JVM process and it is the responsibility of the driver to analyze, distribute, schedule and monitor work across the worker nodes. 
+
+Each application launched or submitted on a cluster will have its own separate Driver running, and even if there are multiple applications running simultaneously on a cluster, these Drivers will not talk to each other in any way. The Driver program also plays host to a bunch of processes which are part of the application like   
+
+* SparkEnv 
+* DAGScheduler 
+* TaskScheduler 
+* SparkUI 
+
+**Spark Executor**<br>
+The Driver program launches the tasks which run on individual worker nodes. These tasks are what operate on a subset of RDDs that are present on that node. These programs running on the worker nodes are called executors. The actual program written in your application gets executed by these executors. 
+
+The Driver program after getting started interacts with the Cluster Manager (YARN, Mesos, Default) to spin off the resources on the Worker nodes and then assign the tasks to the executors. Tasks are the basic units of execution.  
+
+**SparkSession and SparkContext**<br>
+It is the main entry point to spark core. It allows us to access further functionalities of Spark. This helps to establish a connection to Spark execution environment. It provides access to Spark cluster even with a resource manager. If offers various functions such as:
+
+* Getting the current status of Spark application
+* Cancelling the Job
+* Cancelling the Stage
+* Running Job Synchronously
+* Running Job Asynchronously
+* Accessing persistent RDD
+* Un-persisting RDD
+* Programmable dynamic allocation
+
+**Spark Application**<br>
+
+
+
+
+
+## Spark Features
 
 <img src="/ignacio-alorre/Spark/blob/master/_img/tutorial/intr2.png" alt="intr2" width="800"/>
 
@@ -53,15 +104,14 @@ Spark offers three options for memory management:
 
 The ```persist()``` function in the RDD lets the user control how the RDD is stored. By default, ```persist()``` stores an RDD as deserialized objects in memory, but the user can pass one of the numerous storage options to the ```persist()``` function to control how the RDD is stored.
 
-## Reliability - Fault Tolerance [TODO]
+## Reliability - Fault Tolerance 
 
 Spark operates on data in fault-tolerant file systems like HDFS and S3. Basic fault-tolerant semantic of Spark are:
 
 * Since Apache Spark RDD is an immutable dataset, each Spark RDD remembers the lineage of the deterministic operation that was used on fault-tolerance input dataset to create it
 * If due to a worker node failure any partition of an RDD is lost, then the partition can be re-computed from the original fault-tolerant dataset using the lineage of operations
 
-To achieve fault tolerance for all the generated RDDs, the achieved data replicates among multiple Spark executors in worker nodes in the cluster 
-
+The DAG contains the lineage of all the transformations and actions needed to complete a task. So in the event of a worker node failure, the same results can be achieved by rerunning the steps from the existing DAG.
 
 
 ## Spark vs MapReduce
@@ -94,11 +144,8 @@ Lastly, a common misconception probably worth mentioning is that Spark somehow r
 
 Sources:
 
-* https://www.xplenty.com/blog/apache-spark-vs-hadoop-mapreduce/
-* https://www.quora.com/What-makes-Spark-faster-than-MapReduce/answer/Sandy-Ryza?ch=10&share=58fbd419&srid=388l
-* https://www.youtube.com/watch?v=VSbU7bKfNkA&list=PL9ooVrP1hQOGyFc60sExNX1qBWJyV5IMb&index=2&t=0s
 * https://spark.apache.org/docs/latest/rdd-programming-guide.html#resilient-distributed-datasets-rdds
 * https://data-flair.training/blogs/spark-rdd-operations-transformations-actions/
-
+* https://techvidvan.com/tutorials/spark-architecture/
 
 
