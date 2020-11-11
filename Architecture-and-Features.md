@@ -57,11 +57,11 @@ It is self-contained computation that runs user-supplied code to compute a resul
 
 
 
-## Spark Features
+## Apache Spark Features
 
 <img src="/ignacio-alorre/Spark/blob/master/_img/tutorial/intr2.png" alt="intr2" width="800"/>
 
-## Lazy Evaluation
+### Lazy Evaluation
 
 * Other systems for in-memory storage are based on "fine-grained" updates to mutable objects, i.e., calls to a particular cell in a table by storing intermediate results.
 
@@ -77,7 +77,7 @@ It is self-contained computation that runs user-supplied code to compute a resul
 
 **Note** Not all transformations are 100% lazy. ```sortByKey``` needs to evaluate the RDD to determine the range of data, so it involves both a transformation and an action.
 
-### Performance and usability advantages of lazy evaluation
+**Performance and usability advantages of lazy evaluation**<br>
 
 * Lazy evaluation allows Spark to combine operations that don’t require communication with the driver (called transformations with one-to-one dependencies) to avoid doing multiple passes through the data
 
@@ -87,13 +87,13 @@ It is self-contained computation that runs user-supplied code to compute a resul
 
 * The lazy evaluation paradigm is also easier to implement compared with MapReduce, where developer needs to consolidate the mapping operations. Spark let us in a few lines chain together operations with narrow dependencies and let the Spark evaluation engine do the work of consolidating them.
 
-### Lazy evaluation and debugging
+**Lazy evaluation and debugging**<br>
 
 * Lazy evaluation has important consequences for debugging since ti means that a Spark program will fail only at the point of action.
 
 * **Note**: Because of lazy evaluation, stack traces from failed Spark jobs (specially when embedded in larger systems) will often appear to fail consistently at the point of the action, even if the problem in the logic occurs in a transformation much earlier in the program.
 
-## In-Memory persistence and Memory Management
+### In-Memory persistence and Memory Management
 
 * The greatest Spark's performance advantage over MapReduce occurs when repeated computations is required. Much of this performance increase is due to Spark's use of in-memory persistence.
 
@@ -112,7 +112,7 @@ Spark offers three options for memory management:
 
 The ```persist()``` function in the RDD lets the user control how the RDD is stored. By default, ```persist()``` stores an RDD as deserialized objects in memory, but the user can pass one of the numerous storage options to the ```persist()``` function to control how the RDD is stored.
 
-## Reliability - Fault Tolerance 
+### Reliability - Fault Tolerance 
 
 Spark operates on data in fault-tolerant file systems like HDFS and S3. Basic fault-tolerant semantic of Spark are:
 
@@ -122,7 +122,7 @@ Spark operates on data in fault-tolerant file systems like HDFS and S3. Basic fa
 The DAG contains the lineage of all the transformations and actions needed to complete a task. So in the event of a worker node failure, the same results can be achieved by rerunning the steps from the existing DAG.
 
 
-## Spark vs MapReduce
+## Apache Spark vs MapReduce
 
 Spark performs from 10x to 100x times faster than MapReduce. Here are some of the reasons:
 
