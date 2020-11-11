@@ -2,7 +2,8 @@
 
 <details>
   <summary>Expand</summary>
-  
+
+<br>  
 **Spark Master**<br>
 When we run Spark in a Standalone mode, a Master node first needs to be started which can be done by executing:   
 
