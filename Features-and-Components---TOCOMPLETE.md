@@ -45,7 +45,15 @@ It is the main entry point to spark core. It allows us to access further functio
 
 **Spark Application**<br>
 
+It is self-contained computation that runs user-supplied code to compute a result. Even when there is no job running, Spark Application can have processes running on its behalf
 
+* When you invoke an action on an RDD, a **Job** is created. Jobs are work submitted to Spark.
+
+* Jobs are divided into **Stages** based on the shuffle boundary
+
+* Each stage is further divided into **Tasks** based on the number of partitions in the RDD. Tasks are units of execution that the Spark driver schedules ships to Spark Executors on the Spark worker nodes to execute in your cluster. Often multiple tasks will run in parallel on the same executor, each processing its unit of partitioned dataset in its memory.
+
+<img src="/ignacio-alorre/Spark/blob/master/_img/general/sparkInternals.png" alt="sparkInternals" width="800"/>
 
 
 
