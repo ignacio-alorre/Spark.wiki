@@ -1,5 +1,8 @@
 ## Apache Spark Architecture
 
+<details>
+  <summary>Expand</summary>
+  
 **Spark Master**<br>
 When we run Spark in a Standalone mode, a Master node first needs to be started which can be done by executing:   
 
@@ -55,7 +58,7 @@ It is self-contained computation that runs user-supplied code to compute a resul
 
 <img src="/ignacio-alorre/Spark/blob/master/_img/general/sparkInternals.jpg" alt="sparkInternals" width="800"/>
 
-
+</details>
 
 ## Apache Spark Features
 
