@@ -53,7 +53,7 @@ It is self-contained computation that runs user-supplied code to compute a resul
 
 * Each stage is further divided into **Tasks** based on the number of partitions in the RDD. Tasks are units of execution that the Spark driver schedules ships to Spark Executors on the Spark worker nodes to execute in your cluster. Often multiple tasks will run in parallel on the same executor, each processing its unit of partitioned dataset in its memory.
 
-<img src="/ignacio-alorre/Spark/blob/master/_img/general/sparkInternals.png" alt="sparkInternals" width="800"/>
+<img src="/ignacio-alorre/Spark/blob/master/_img/general/sparkInternals.jpg" alt="sparkInternals" width="800"/>
 
 
 
