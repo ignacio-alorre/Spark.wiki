@@ -83,3 +83,6 @@ Take parts from DataFrames, Datasets and Spark SQL
 ## 6- Interview Questions
 * Block 1
 * Block 2
+
+## 7- Templates
+* [Dataframe Schema](https://github.com/ignacio-alorre/Spark/wiki/Dataframe-Schema)
