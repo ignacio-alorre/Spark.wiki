@@ -1,15 +1,9 @@
 ## 1- How Spark Works
 
-* [Features and Concepts](https://github.com/ignacio-alorre/Spark/wiki/Features-and-Components)
-  * Components
-  * [Lazy Evaluation](https://github.com/ignacio-alorre/Spark/wiki/Features-and-Components#lazy-evaluation)
-  * [In Memory Persistence And Memory Management](https://github.com/ignacio-alorre/Spark/wiki/Features-and-Components#in-memory-persistence-and-memory-management)
-  * [Reliability - Fault Tolerance]() TODO
-  * [Execution in Parallel]() TODO
-  * [In Memory Computation]() TODO
-  * [Spark vs MapReduce]() TODO
-
-* [Architecture ]()TODO
+* [Architecture and Features](https://github.com/ignacio-alorre/Spark/wiki/Architecture-and-Features)
+  * [Apache Spark Architecture](https://github.com/ignacio-alorre/Spark/wiki/Architecture-and-Features#apache-spark-architecture)
+  * [Apache Spark Features](https://github.com/ignacio-alorre/Spark/wiki/Architecture-and-Features#apache-spark-features)
+  * [Apache Spark vs MapReduce](https://github.com/ignacio-alorre/Spark/wiki/Architecture-and-Features#apache-spark-vs-mapreduce)
 
 * [Spark Job Scheduling]() TODO
   * Resource Allocation Across Applications
