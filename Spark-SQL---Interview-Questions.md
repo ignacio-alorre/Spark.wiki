@@ -213,7 +213,7 @@ Data storage model in Apache Spark is based on RDDs. RDDs help achieve fault tol
 <details>
   <summary>Answer</summary><br>
 
-Apache spark does not scale well for compute intensive jobs and consumes large number of system resources. Apache Spark’s in-memory capability at times comes a major roadblock for cost efficient processing of big data. Also, Spark does have its own file management system and hence needs to be integrated with other cloud based data platforms or apache hadoop.
+Apache spark does not scale well for compute intensive jobs and consumes large number of system resources. Apache Spark’s in-memory capability at times comes a major roadblock for cost efficient processing of big data. Also, Spark doesn't have its own file management system and hence needs to be integrated with other cloud based data platforms or apache hadoop.
 </details>
 
 ## 19- What Are Benefits Of Spark Over Mapreduce?
