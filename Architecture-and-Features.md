@@ -1,26 +1,30 @@
 ## Apache Spark Architecture
 
+**Key Points**
+
+* **Cluster Manager**: Allocate the resources and instruct workers to execute the job. Tracks submitted jobs and report back the status of jobs
+* **Worker Node**: Process the data stored on the node under request of the Cluster Manager (Master)
+
+* **Spark Driver**: Runs ```main()``` function and creates the ```SparkContext```. Also hosts processes like the DAGScheduler or the TaskScheduler
+* **Spark Executor**: Host the running tasks. These tasks operate on a subset of RDDs present on that node.
+
+* When you invoke an action on an RDD, a **Job** is created. Jobs are work submitted to Spark.
+* Jobs are divided into **Stages** based on the shuffle boundary
+* Each stage is further divided into **Tasks** based on the number of partitions in the RDD. Tasks are units of execution that the Spark driver schedules ships to Spark Executors on the Spark worker nodes to execute in your cluster. Often multiple tasks will run in parallel on the same executor, each processing its unit of partitioned dataset in its memory.
+
 <details>
   <summary>Expand</summary><br>
 
-**Spark Master**<br>
-When we run Spark in a Standalone mode, a Master node first needs to be started which can be done by executing:   
+**Cluster Manager**<br>
 
-```
-./sbin/start-master.sh 
-```
+Allocate the resources and instruct workers to execute the job. Tracks submitted jobs and report back the status of jobs
 
-This creates a Master node on the machine where the command is executed. Once the master node starts, it gives the Spark URL of the form: spark://HOST: PORT which can be used to start the Worked Nodes. 
+**Worker Node**<br>
 
-**Spark Worker**<br>
-Several worker nodes can be started on different machines on the cluster using the command:  
-
-```
-./sbin/start-slave.sh <master-spark-URL>
-```
+Nodes which run the application code in the cluster. Master node assign work and worker node actually perform the assigned tasks. Worker node processes the data stored on the node, they report the resources to the master.
 
 **Spark Driver**<br>
-Driver is the process that runs the main() function of the application and also creates the SparkContext. A driver is a separate JVM process and it is the responsibility of the driver to analyze, distribute, schedule and monitor work across the worker nodes. 
+Driver is the process that runs the ```main()``` function of the application and also creates the ```SparkContext```. A driver is a separate JVM process and it is the responsibility of the driver to analyze, distribute, schedule and monitor work across the worker nodes. 
 
 Each application launched or submitted on a cluster will have its own separate Driver running, and even if there are multiple applications running simultaneously on a cluster, these Drivers will not talk to each other in any way. The Driver program also plays host to a bunch of processes which are part of the application like   
 
@@ -134,6 +138,14 @@ The domain of fault-tolerance in Spark is very vast and it needs much bigger exp
 
 ## Apache Spark vs MapReduce
 
+**Key Points**
+
+* **MapReduce** persist full dataset after running each job. **Spark** can pass directly the output operation as input of another operation, without persisting
+* **Spark** offers in-memory caching abstraction. Ideal for workloads where multiple operations access the same input data
+* **MapReduce** starts a new JVM for each task, which may take seconds. **Spark** keeps an executor JVM running on each node, so launching a task takes few miliseconds.
+* **Spark** use of the lazy evaluation and DAG of consecutive stages produce an optimized execution plan which minimize shuffling
+
+
 <details>
   <summary>Expand</summary><br>
 
@@ -145,7 +157,7 @@ Spark performs from 10x to 100x times faster than MapReduce. Here are some of th
 
 3. What about Spark jobs that would boil down to a single MapReduce job? In many cases also these run faster on Spark than on MapReduce. The primary advantage **Spark** has here is that it can **launch tasks much faster**. **MapReduce starts a new JVM for each task**, which can take seconds with loading JARs, JITing, parsing configuration XML, etc. **Spark keeps** an **executor JVM running on each node**, so launching a task is simply a matter of making an RPC to it and passing a Runnable to a thread pool, which takes in the single digits of milliseconds.
 
-4. Spark uses "lazy evaluation" to form a directed acyclic graph (DAG) of consecutive computation stages. In this way, the execution plan can be optimized, e.g. to minimize shuffling data around. In contrast this should be done manually in MapReduce by tuning each MR step
+4. **Spark** uses "lazy evaluation" to form a directed acyclic graph (DAG) of consecutive computation stages. In this way, the **execution plan can be optimized**, e.g. to minimize shuffling data around. In contrast this should be done manually in MapReduce by tuning each MR step
 
 
 Lastly, a common misconception probably worth mentioning is that Spark somehow runs entirely in memory while MapReduce does not. This is simply not the case. Spark's shuffle implementation works very similarly to MapReduce's: each record is serialized and written out to disk on the map side and then fetched and deserialized on the reduce side.
