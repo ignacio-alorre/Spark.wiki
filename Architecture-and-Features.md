@@ -135,7 +135,7 @@ The domain of fault-tolerance in Spark is very vast and it needs much bigger exp
 ## Apache Spark vs MapReduce
 
 <details>
-  <summary>Expand</summary>
+  <summary>Expand</summary><br>
 
 Spark performs from 10x to 100x times faster than MapReduce. Here are some of the reasons:
 
