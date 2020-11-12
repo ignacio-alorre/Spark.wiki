@@ -10,7 +10,7 @@ Not directly, but we can register an existing RDD as a SQL table and trigger SQL
 <details>
   <summary>Answer</summary><br>
 
-Spark session is a unified entry point of a spark application from Spark 2.0. It provides a way to interact with various spark’s functionality with a lesser number of constructs. Instead of having a spark context, hive context, SQL context, now all of it is encapsulated in a Spark session.
+Spark session is a unified entry point of a spark application from Spark 2.0. It provides a way to interact with various spark’s functionality with a lesser number of constructs. Instead of having a ```SparkContext```, ```HiveContext```, ```SqlContext, now all of it is encapsulated in a Spark session.
 </details>
 
 ## 3- What is a Sparse Vector [MLLib API]?
