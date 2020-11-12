@@ -65,6 +65,9 @@ It is self-contained computation that runs user-supplied code to compute a resul
 
 <img src="/ignacio-alorre/Spark/blob/master/_img/tutorial/intr2.png" alt="intr2" width="800"/>
 
+<details>
+  <summary>Expand</summary>
+
 ### Lazy Evaluation
 
 * Other systems for in-memory storage are based on "fine-grained" updates to mutable objects, i.e., calls to a particular cell in a table by storing intermediate results.
@@ -128,10 +131,12 @@ Spark also uses this mechanism to guarantee exactly-once processing, with the ca
 
 The domain of fault-tolerance in Spark is very vast and it needs much bigger explanation. I am hoping to see others coming up with technical details on how this is implemented, etc. Thanks for the great topic though.
 
-
-
+</details>
 
 ## Apache Spark vs MapReduce
+
+<details>
+  <summary>Expand</summary>
 
 Spark performs from 10x to 100x times faster than MapReduce. Here are some of the reasons:
 
@@ -158,6 +163,8 @@ Lastly, a common misconception probably worth mentioning is that Spark somehow r
 * Iterative jobs
 * Real-time processing
 * Machine Learning
+
+</details>
 
 Sources:
 
