@@ -1,6 +1,6 @@
 ## Apache Spark Architecture
 
-**Key Points**
+**<u>Key Points</u>**
 
 * **Cluster Manager**: Allocate the resources and instruct workers to execute the job. Tracks submitted jobs and report back the status of jobs
 * **Worker Node**: Process the data stored on the node under request of the Cluster Manager (Master) <br><br>
@@ -136,7 +136,7 @@ The domain of fault-tolerance in Spark is very vast and it needs much bigger exp
 
 ## Apache Spark vs MapReduce
 
-**Key Points**
+**<u>Key Points</u>**
 
 * **MapReduce** persist full dataset after running each job. **Spark** can pass directly the output operation as input of another operation, without persisting
 * **Spark** offers in-memory caching abstraction. Ideal for workloads where multiple operations access the same input data
