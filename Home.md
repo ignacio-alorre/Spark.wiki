@@ -86,3 +86,4 @@ Take parts from DataFrames, Datasets and Spark SQL
 
 ## 7- Templates
 * [Dataframe Schema](https://github.com/ignacio-alorre/Spark/wiki/Dataframe-Schema)
+* [Config Parameters](https://github.com/ignacio-alorre/Spark/wiki/Config-Parameters)
