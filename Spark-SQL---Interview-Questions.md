@@ -246,7 +246,7 @@ If the user does not explicitly specify then the number of partitions are consid
 1. The foremost step in a Spark program involves creating input RDD's from external data.
 2. Use various RDD transformations like ```filter()``` to create new transformed RDD's based on the business logic.
 3. ```persist()``` any intermediate RDD's which might have to be reused in future.
-4. Launch various RDD ```actions()``` like ```first()```, ```count()``` to begin parallel computation, which will then be optimized and executed by Spark.
+4. Launch various RDD actions like ```first()```, ```count()``` to begin parallel computation, which will then be optimized and executed by Spark.
 </details>
 
 ## 22- Explain the concept of RDD (Resilient Distributed Dataset). Also, state how you can create RDDs in Apache Spark
