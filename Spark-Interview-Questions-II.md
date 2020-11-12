@@ -1,4 +1,7 @@
 ### 1- What are the features of RDD, that makes RDD an important abstraction of Spark?
+<details>
+  <summary>Answer</summary><br>
+
 
 RDD (Resilient Distributed Dataset) is a basic abstraction in Apache Spark. Spark RDD is an immutable, partitioned collection of elements on the cluster which can operates in parallel.
 
@@ -15,7 +18,11 @@ Below operations are used for optimization during execution.
 * Optional preferred location [i.e. block location of an HDFS file] [it’s about data locality] 
 * Optional partitioned info [i.e. Hash-Partition for Key/Value pair –> When data shuffled how data will travel]
 
+</details>
+
 ### 2- List out the ways of creating RDD in Apache Spark
+<details>
+  <summary>Answer</summary><br>
 
 There are three ways to create RDD
 
@@ -63,17 +70,23 @@ val words=spark.sparkContext.parallelize(Seq("the", "quick", "brown", "fox", "ju
 val wordPair = words.map(w => (w.charAt(0), w))
 wordPair.foreach(println)
 ```
+</details>
 
 ### 3- Explain Transformation in RDD. How is lazy evaluation helpful in reducing the complexity of the System?
-
+<details>
+  <summary>Answer</summary><br>
+  
 Transformations are lazy evaluated operations on RDD that create one or many new RDDs, e.g. map, filter, reduceByKey, join, cogroup, randomSplit. Transformations are functions which take an RDD as the input and produces one or many RDDs as output. They don’t change the input RDD as RDDs are immutable and hence cannot change or modify but always produces new RDD by applying the computations operations on them. By applying transformations you incrementally build an RDD lineage with all the ancestor RDDs of the final RDD(s).
 
 Transformations are lazy, i.e. are not executed immediately. Transformations can execute only when actions are called. After executing a transformation, the result RDD(s) will always be different from their ancestors RDD and can be smaller (e.g. filter, distinct, sample), bigger (e.g. flatMap, union, cartesian) or the same size (e.g. map) or it can vary in size.
 
 RDD allows you to create dependencies between RDDs. Dependencies are the steps for producing results in a program. Each RDD in lineage chain, string of dependencies has a function for operating its data and has a pointer dependency to its ancestor RDD. Spark will divide RDD dependencies into stages and tasks and then send those to workers for execution.
+</details>
 
 ### 4- What are the types of Transformation in Spark RDD Operations?
-
+<details>
+  <summary>Answer</summary><br>
+  
 **<u>Narrow transformations:</u>**
 
 * Each partion of the parent RDD is used by at most one partition of the child RDD.
@@ -142,9 +155,12 @@ Spark has made a tradeoff decision that in case of any data lost during the exec
 Notice that the re-execution of lost partition is exactly the same as the lazy evaluation of the DAG, which starts from the leaf node of the DAG, tracing back the dependencies on what parent RDD is needed, eventually tracking all the way to the source node. Recomputing the lost partition is done in a similar way, but taking partition as an extra piece of information to determine which parent RDD partition is needed.
 
 However, re-execution across wide dependencies can touch a lot of parent RDD across multiple machines and may cause re-execution of everything. To mitigate this, Spark persist the intermediate data output from a Map phase before it shuffle them to different machines executing the reduce phase. In case of machine crash, the re-execution (from another surviving machine) just need to trace back to fetch the intermediate data from the corresponding partition of the mapper's persisted output. Spark also provide a checkpoint API to explicitly persist intermediate RDD so re-execution (when crash) doesn't need to trace all the way back to the beginning. In future, Spark will perform check-pointing automatically by figuring out a good balance between the latency of recovery and the overhead of check-pointing based on statistical result.
+</details>
 
 ### 5- What is the reason behind Transformation being lazy operation in Apache Spark RDD? How is it useful?
-
+<details>
+  <summary>Answer</summary><br>
+  
 Whenever a transformation operation is performed in Apache Spark, it is lazily evaluated. It won't execute until an action is performed. Apache Spark just adds an entry of the transformation operation to the DAG (Directed Acyclic Graph) of computation, which of computation, which is a directed finite graph with no cycles. In this DAG, all the **operations** are **classified into different stages**, with **no shuffling of data in a single stage**.
 
 By this way, Spark can optimize the execution by looking at the DAG at its entirety, and return the appropriate result to the driver program.
@@ -165,15 +181,21 @@ If all the transformations in the above driver program are eagerly evaluated, th
 On the other hand, if all the transformations are lazily evaluated Spark will look at the DAG on the whole and prepare the execution plan for the application, now this plan will optimize the operation will combine/merge into stages then the execution will start. The optimized plan created by Spark improves job’s efficiency and overall throughput.
 
 By this **lazy evaluation in Spark**, the number of **switches between driver program and cluster is also reduced** thereby saving time and resources in memory, and also there is an increase in the speed of computation.
+</details>
 
 ### 6- What is RDD lineage graph? How is it useful in achieving Fault Tolerance?
-
+<details>
+  <summary>Answer</summary><br>
+  
 The RDD Lineage Graph or RDD operator graph could be a graph of the entire parent RDDs of an RDD. It’s engineered as a result of materializing transformations to the RDD and then creating a logical execution set up.
 
 The RDDs in Apache Spark rely on one or a lot of alternative RDDs. The illustration of dependencies in between RDDs is understood because of the lineage graph. Lineage graph info is employed to cypher every RDD on demand, so whenever a district of persistent RDD is lost, {the data | the info | the info} that’s lost will recover using the lineage graph information.
+</details>
 
 ### 7- Explain the various Transformation on Apache Spark RDD like distinct(), union(), intersection(), and subtract().
-
+<details>
+  <summary>Answer</summary><br>
+  
 **distnct()** Used when you want only unique elements in a RDD
 
 ```scala
@@ -232,19 +254,28 @@ result.foreach{println}
 // t
 // p
 ```
+</details>
 
 ### 8- What is the FlatMap Transformation in Apache Spark RDD? -TODO: Add examples-
-
+<details>
+  <summary>Answer</summary><br>
+  
 ```flatMap()``` is a transformation operation in Apache Spark to create an RDD from existing RDD. It takes one element from an RDD and can produce 0, 1 or many outputs based on business logic. So if we perform ```map()``` operation on an RDD of length N, output RDD will also be of length N. But for FlatMap operation output RDD can be of different lenght based on business logic.
 
 We could also say ```flatMap()``` transforms an RDD of length N into a collection of N collectios, then flattens into a single RDD of results.
+</details>
 
 ### 9- Explain first() operation in Apache Spark RDD
-
+<details>
+  <summary>Answer</summary><br>
+  
 It is an action and returns the first element of the RDD
+</details>
 
 ### 10- Describe join() operation. How is outer join supported?
-
+<details>
+  <summary>Answer</summary><br>
+  
 ```join()``` returns an RDD containing all pairs of elements with matching keys in left_RDD (*this*) and right_RDD(*other*). Join will return a (k, (v1, v2)) tuple, where (k, v1) is in *this* and (k, v2) is in *other*
 
 It will perform a hash join across the cluster
@@ -261,9 +292,12 @@ myjoinedrdd.collect
 // Array[(Int, (Int, Int))] = Array((3,(4,9)), (3,(6,9)))
 ```
 Note that on *this* there are two elements with the ```k=3```, but in *other* there is only one. For this reason 9 appears twice in the result
+</details>
 
 ### 11- Describe coalesce() operation. When can you coalesce to a larger number of partitions?
-
+<details>
+  <summary>Answer</summary><br>
+  
 ```Coalesce()``` operation changes a number of the partition where data is stored. It returns a new RDD that is reduced into ```numPartitions``` partitions. Useful for running operations more efficiently after filtering down a large dataset.
 
 This results in a narrow dependency, if you go from 1000 partitions to 100 partitions, there will not be shuffle, instead, each of the 100 new partitions will claim 10 of the current partitions.
@@ -272,10 +306,12 @@ However, if you’re doing a drastic coalesce, e.g. to numPartitions = 1, this m
 
 Note: With shuffle = true, you can actually coalesce to a larger number of partitions. This is useful if you have a small number of partitions, say 100, potentially with a few partitions being abnormally large. Calling coalesce(1000, shuffle = true) will result in 1000 partitions with the data distributed using a hash partitioner.
 
-
+</details>
  
 ### 12- repartition() vs coalesce()
-
+<details>
+  <summary>Answer</summary><br>
+  
 ```coalesce()``` avoids a full shuffle. If it's known that the number is decreasing, then the executor can safely keep data on the minimum number of partitions, only moving the data off the extra nodes, onto the nodes that we kept.
 
 ```
@@ -346,9 +382,12 @@ However, it is possible to use ```coalesce()``` to increase the number of partit
 **<u>Is coalesce or repartition faster?</u>**
 
 ```coalesce()``` may run faster than ```repartition()```, but **unequal sized partitions** are generally **slower to work with** than equal sized partitions. You'll usually need to repartition datasets after filtering a large data set. I've found repartition to be faster overall because Spark is built to work with equal sized partitions.
+</details>
 
 ### 13- What is the key difference between textFile and wholeTextFile method?
-
+<details>
+  <summary>Answer</summary><br>
+  
 **textFile()**
 
 * ```def textFile(path: String, minPartitions: Int = defaultMinPartitions): RDD[String]```
@@ -362,18 +401,24 @@ However, it is possible to use ```coalesce()``` to increase the number of partit
 * Read a directory of text files from HDFS, a local file system (available on all nodes), or any Hadoop-supported file system URI.
 * Rather than create basic RDD, the ```wholeTextFile()``` returns pairRDD.
 * For example, you have few files in a directory so by using ```wholeTextFile()``` method, creates pair RDD with a *filename+path* as *key*, and the *whole file as a string* as *value*
+</details>
 
 ### 14- What are the ways in which one can know that the given operation is Transformation or Action?
-
+<details>
+  <summary>Answer</summary><br>
+  
 In order to identify the operation, one needs to look at the return type of an operation.
 
 * If the operation returns a new RDD, in that case, an operation is ‘Transformation’
 * If the operation returns any other type than RDD, in that case, an operation is ‘Action’
 
 Hence, Transformation constructs a new RDD from an existing one (previous one) while Action computes the result based on applied transformation and returns the result to either driver program or save it to the external storage.
+</details>
 
 ### 15- Describe Partition and Partitioner in Apache Spark.
-
+<details>
+  <summary>Answer</summary><br>
+  
 A partition in Spark is a **logical division of data stored on a node in the cluster**. They are the basic units of parallelism in Apache Spark. **RDDs are a collection of partitions**. When some actions are executed, a task is launched per partition.
 
 By default, **partitions are automatically created by the framework**. However, the **number** of partitions in Spark are **configurable to suit the needs**. For the number of partitions, if spark.default.parallelism is set, then we should use the value from SparkContext defaultParallelism, othewrwise we should use the max number of upstream partitions. **Unless spark.default.parallelism is set, the number of partitions will be the same as that of the largest upstream RDD**, as this would least likely cause out-of-memory errors.
@@ -398,9 +443,12 @@ RDDs can create with specific partitioning in two ways :
 i) Providing explicit partitioner by calling partitionBy method on an RDD
 
 ii) Applying transformations that return RDDs with specific partitioners.
+</details>
 
 ### 16- Name the two types of shared variable available in Apache Spark.
-
+<details>
+  <summary>Answer</summary><br>
+  
 There are two types of shared variables in Apache Spark
 
 * Accumulators: used to Aggregate information in the executers
@@ -409,9 +457,12 @@ There are two types of shared variables in Apache Spark
 When we pass the function to Spark, say filter(), this function can use the variable which defined outside of the function but within the Driver program but when we submit the task to Cluster, each worker node gets a new copy of variables and update from these variables not propagated back to Driver program.
 
 Accumulators and Broadcast variable are used to remove above drawback ( i.e. we can get the updated values back to our Driver program)
+</details>
 
 ### 17- What are accumulators in Apache Spark?
-
+<details>
+  <summary>Answer</summary><br>
+  
 An accumulator is a shared variable in Apache Spark, used to aggregate information across the workers to later send it back to the driver program
 
 Why Accumulator :
@@ -424,11 +475,14 @@ Use Cases :
 
 * One of the most common uses of accumulator counts the events that occur during job execution for debugging purpose.
 * Meaning count the no. of blank lines from the input file, no. of bad packets from a network during a session, during Olympic data analysis we have to find age where we said (age != ‘NA’) in SQL query in short finding bad/corrupted records.
+</details>
 
 ### 18- Explain SparkContext and SparkSession in Apache Spark [TODO]
 
 ### 19- Spark Architecture
-
+<details>
+  <summary>Answer</summary><br>
+  
 The components of the Spark application are:
 
 * Driver
@@ -565,9 +619,12 @@ Steps:
 * **15-** During the user application execution, the client communicates with the Application Master to obtain the status of the application.
 
 * **16-** When the application has completed execution and all the necessary work has been finished, the Application Master deregisters from Resource Manager and shuts down, freeing its container for other purposes.
+</details>
 
 ### 20- Describe the run-time architecture of Spark.
-
+<details>
+  <summary>Answer</summary><br>
+  
 There are 3 important components of Runtime architecture of Apache Spark as described below.
 
 * Client process
@@ -594,29 +651,42 @@ The driver is like a wrapper around the application. The driver and its subcompo
 **Responsibilities of the executors**
 
 The executors, which is a JVM processes, accept tasks from the driver, execute those tasks, and return the results to the driver. Each executor has several task slots (or CPU cores) for running tasks in parallel.
+</details>
 
 ### 21- Describe Spark SQL
-
+<details>
+  <summary>Answer</summary><br>
+  
 Spark SQL is a Spark interface to work with Structured and Semi-Structured data (data that as defined fields i.e. tables). It provides abstraction layer called DataFrame and DataSet through with we can work with data easily. 
 
 One can say that DataFrame is like a table in a relational database. Spark SQL can read and write data in a variety of Structured and Semi-Structured formats like Parquets, JSON, Hive. This empowers us to load data and query it with SQL. we can also combine it with “regular” program code in Python, Java or Scala.
+</details>
 
 ### 22- Explain createOrReplaceTempView [TODO: enrich a little bit]
-
+<details>
+  <summary>Answer</summary><br>
+  
 It creates a temporary view using the given name. The lifetime of this temporary view is tied to the SparkSession that was used to create this Dataset.
 
 ```scala
 val df = spark.read.csv("/home/hdadmin/titanic_data.txt")
 df.createOrReplaceTempView("titanicdata")
 ```
-### 23- What are the various advantages of DataFrame over RDD in Apache Spark?
+</details>
 
+### 23- What are the various advantages of DataFrame over RDD in Apache Spark?
+<details>
+  <summary>Answer</summary><br>
+  
 Dataframes are distributed collections of data organized into named columns. It is conceptually similar to a table in a relational database.
 
 As in the case of RDDS, DataFrames are evaluated lazily (computation only happens when an action is required).
+</details>
 
-### 23- What is a DataSet? What are its advantages over DataFrame and RDD?
-
+### 24- What is a DataSet? What are its advantages over DataFrame and RDD?
+<details>
+  <summary>Answer</summary><br>
+  
 In Apache Spark, Datasets are an extension of DataFrame API. It offers object-oriented programming interface. Through Spark SQL, it takes advantage of Spark’s Catalyst optimizer by exposing e data fields to a query planner.
 
 In SparkSQL, Dataset is a data structure which is strongly typed and is a map to a relational schema. Also, represents structured queries with encoders.
@@ -632,9 +702,12 @@ As Dataset introduced after RDD and DataFrame, it clubs the features of both. It
 3. Static type-safety of Scala.
 
 Hence, we have observed that Datasets provides a more functional programming interface to work with structured data.
+</details>
 
-### 24- On what all basis can you differentiate RDD, DataFrame, and DataSet? [Not very complete]
-
+### 25- On what all basis can you differentiate RDD, DataFrame, and DataSet? [Not very complete]
+<details>
+  <summary>Answer</summary><br>
+  
 **DataFrame**: It is a data abstraction and domain-specific language (DSL) applicable on a structure and semi-structured data. DataFrames are distributed collection of data in the form of named columns and rows, so in some senses can be seen as a table in a relational database but with richer optimization. Each column may be different types (numeric, logical, factor, or character ).
 
 **RDD** is the representation of a set of records, immutable collection of objects with distributed computing. RDD is a large collection of data or RDD is an array of reference of partitioned objects. 
@@ -644,17 +717,23 @@ Hence, we have observed that Datasets provides a more functional programming int
 ////////
 More complete: https://data-flair.training/blogs/apache-spark-rdd-vs-dataframe-vs-dataset/
 ///////
+</details>
 
-### 25- What is Apache Spark Streaming? How is the processing of streaming data archieved in Apache Spark?
-
+### 26- What is Apache Spark Streaming? How is the processing of streaming data archieved in Apache Spark?
+<details>
+  <summary>Answer</summary><br>
+  
 Data arriving continuously, in an unbounded sequence is a data stream. Continuously flowing input data is divided into discrete units with the help of streaming for further processing. Through Stream processing analyzing of streaming data is possible. Also, it is a low latency processing.
 
 Streaming offers scalable, high-throughput and fault-tolerant stream processing of live data streams. It is possible to do Data ingestion from many sources. For Example Apache Flume, Kafka, Amazon Kinesis or TCP sockets. By using complex algorithms that are expressed with high-level functions processing can do. For example reduce, map, join and window. Afterwards, processed data can push out to live dashboards, filesystems and databases.
 
 Streaming’s Key abstraction is Discretized Stream. It is also known as Spark DStream. A stream of data divided into small batches is represented by it. DStreams are built on Spark’s core data abstraction ”RDDs“
+</details>
 
-### 26- What is the basic abstraction of Spark Streaming?
-
+### 27- What is the basic abstraction of Spark Streaming?
+<details>
+  <summary>Answer</summary><br>
+  
 A Discretized Stream (DStream). It is a continuous sequence of RDDs representing a continuous stream of data. DStreams can either create from live data (such as, data from HDFS, Kafka or Flume) or it can be generated by transformation existing DStreams using operations such as ```map()```, ```window()``` and ```reduceByKeyAndWindow()```.
 
 Internally, there are few basic properties by which DStreams is characterized:
@@ -662,25 +741,34 @@ Internally, there are few basic properties by which DStreams is characterized:
 * DStream depends on the list of other DStreams.
 * A time interval at which the DStream generates an RDD
 * A function that is used to generate an RDD after each time interval
+</details>
 
-### 27- Explain what are the various types of Transformation on DStream?
-
+### 28- Explain what are the various types of Transformation on DStream?
+<details>
+  <summary>Answer</summary><br>
+  
 There are two types of transformation on DStream.
 
 * **Stateless transformation**: In stateless transformation, the processing of each batch does not depend on the data of its previous batches.
 
 * **Stateful transformation**: Stateful transformation use data or intermediate results from previous batches to compute the result of the current batch.
+</details>
 
-### 28- Explain the level of parallelism in Spark Streaming. Also, describe its need.
-
+### 29- Explain the level of parallelism in Spark Streaming. Also, describe its need.
+<details>
+  <summary>Answer</summary><br>
+  
 In order to reduce the processing time, one need to increase the parallelism. In Spark Streaming, there are three ways to increase the parallelism:
 
 * **Increase the number of receivers**: If there are too many records for single receiver (single machine) to read in and distribute so that is bottleneck. So we can increase the no. of receiver depends on scenario.
 * **Re-partition the receive data**: If one is not in a position to increase the no. of receivers in that case redistribute the data by re-partitioning.
 * **Increase parallelism in aggregation**: ??
+</details>
 
-### 29- Discuss Write Ahead logging (WAL) in Apache Spark Streaming.
-
+### 30- Discuss Write Ahead logging (WAL) in Apache Spark Streaming.
+<details>
+  <summary>Answer</summary><br>
+  
 There are two types of failures in any Apache Spark job – Either the driver failure or the worker failure.
 
 When any **worker node fails**, the executor processes running in that worker node will kill, and the tasks which were scheduled on that worker node will be automatically moved to any of the other running worker nodes, and the tasks will accomplish.
@@ -696,11 +784,15 @@ WAL can enable by performing the below:
 
 * Setting the checkpoint directory, by using ```streamingContext.checkpoint(path)```
 * Enabling the WAL logging, by setting ```spark.stream.receiver.WriteAheadLog.enable to True```.
+</details>
 
-### 30- What do you mean by Speculative execution in Apache Spark?
-
+### 31- What do you mean by Speculative execution in Apache Spark?
+<details>
+  <summary>Answer</summary><br>
+  
 It is a health check process which spot tasks runing slower than the median of successfully completed task in the task sheet. Such tasks are submitted to another worker. That new copy of the task will run in parallel, without shutting down the slow one.
 
+</details>
 
 
 **Sources**
