@@ -5,6 +5,7 @@
 Not directly, but we can register an existing RDD as a SQL table and trigger SQL queries on top of that.
 
 </details>
+
 ## 2- What is a Spark Session?
 <details>
   <summary>Answer</summary><br>
