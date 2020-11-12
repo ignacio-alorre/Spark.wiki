@@ -1,9 +1,8 @@
 ## Apache Spark Architecture
 
 <details>
-  <summary>Expand</summary>
+  <summary>Expand</summary><br>
 
-<br>  
 **Spark Master**<br>
 When we run Spark in a Standalone mode, a Master node first needs to be started which can be done by executing:   
 
