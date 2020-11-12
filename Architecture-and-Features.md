@@ -3,11 +3,9 @@
 **Key Points**
 
 * **Cluster Manager**: Allocate the resources and instruct workers to execute the job. Tracks submitted jobs and report back the status of jobs
-* **Worker Node**: Process the data stored on the node under request of the Cluster Manager (Master)
-
+* **Worker Node**: Process the data stored on the node under request of the Cluster Manager (Master) <br>
 * **Spark Driver**: Runs ```main()``` function and creates the ```SparkContext```. Also hosts processes like the DAGScheduler or the TaskScheduler
-* **Spark Executor**: Host the running tasks. These tasks operate on a subset of RDDs present on that node.
-
+* **Spark Executor**: Host the running tasks. These tasks operate on a subset of RDDs present on that node.<br>
 * When you invoke an action on an RDD, a **Job** is created. Jobs are work submitted to Spark.
 * Jobs are divided into **Stages** based on the shuffle boundary
 * Each stage is further divided into **Tasks** based on the number of partitions in the RDD. Tasks are units of execution that the Spark driver schedules ships to Spark Executors on the Spark worker nodes to execute in your cluster. Often multiple tasks will run in parallel on the same executor, each processing its unit of partitioned dataset in its memory.
