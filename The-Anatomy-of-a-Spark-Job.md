@@ -18,7 +18,7 @@ Figure below shows a tree of the different components of a Spark application and
 
 * There is one task for each partition in the resulting RDD of that stage
 
-<img src="/ignacio-alorre/Spark/blob/master/_img/anatomy/img2.png" alt="img2" width="800"/>
+<img src="/ignacio-alorre/Spark/blob/master/_img/anatomy/img2.png" alt="img2" width="600"/>
 
 ### The DAG
 
@@ -74,7 +74,7 @@ def simpleSparkProgram(rdd : RDD[Double]): Long = {
 
 The stages (blue boxes) are bounded by the shuffle operations ```groupByKey``` and ```sortByKey```. Each stage consist of several tasks: one for each partition in the result of the RDD transformations (shown as red rectangles), which are executed in parallel
 
-<img src="/ignacio-alorre/Spark/blob/master/_img/anatomy/img3.png" alt="img3" width="800"/>
+<img src="/ignacio-alorre/Spark/blob/master/_img/anatomy/img3.png" alt="img3" width="600"/>
 
 A cluster cannot necessarily run every task in parallel for each stage. Each executor has a number of cores. The number of cores per executor is configured at the application level, buy likely corresponding to the physical cores on cluster.
 
