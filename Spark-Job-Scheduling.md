@@ -27,7 +27,7 @@ Image below we can see what happens when we start ```SparkContext```:
 * An RDD will be evaluated across the executor in partitions (shown as red rectangles)
 * Each executor can have multiple partitions, but a partition cannot be spread across multiple executors
 
-img
+<img src="/ignacio-alorre/Spark/blob/master/_img/anatomy/img1.png" alt="img1" width="600"/>
 
 ### Default Spark Scheduler
 
