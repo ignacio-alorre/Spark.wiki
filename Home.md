@@ -75,10 +75,10 @@ Take parts from DataFrames, Datasets and Spark SQL
   * Deciding if Recompute Is Inexpensive Enough
   * Types of Reuse: Cache, Persist, Checkpoint, Shuffle Files
 
-## 5- [Joins](https://github.com/ignacio-alorre/Spark/wiki/Joins)
+## 5- Joins
 
-* Core Spark Joins
-* Spark SQL Joins
+* [Core Spark Joins](https://github.com/ignacio-alorre/Spark/wiki/Joins#core-spark-joins)
+* [Spark SQL Joins](https://github.com/ignacio-alorre/Spark/wiki/Joins#spark-sql-joins)
 
 ## 6- Interview Questions
 * Block 1
