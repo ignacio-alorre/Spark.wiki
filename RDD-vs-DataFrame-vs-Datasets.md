@@ -1,19 +1,56 @@
+Given same data, each of the 3 abstraction will compute and give same results to the user. But they are going to differ in performance and in the ways they compute. We could say that **RDD** lets us decide **How** we want to do something, which limits the optimisation Spark can do on processing underneath. On the other side **Dataframe / Dataset** lets us decide **What** we want to do, leaving everything on Spark to decide how to do computation.
+
+Dataframe came as a major performance improvement over RDD, but not without some downsides. This led to development of Dataset which is an effort to unify best of RDD and Dataframe.
+
 ## Resilient Distributed Dataset (RDD)
 
-An RDD is an immutable distributed collection of elements of your data, partitioned across nodes in your cluster that can be operated in parallel with a low-level API that offers transformations and actions.
+**Properties**<br>
 
-**When to use RDDs**
+* It is the building block of Spark. No matter which abstraction Dataframe or Dataset we use, internally final computation is done on RDDs
+* RDD is lazily evaluated immutable parallel collection of objects, partitioned across nodes in your cluster, exposed with lambda functions
+* Best part of RDD is that it is simple. We can load any data from a source, convert them into RDD and store in memory to compute results. RDD can be easily cached if same set of data needs to be recomputed.
+* Offer transformations and actions
+
+**Disadvantages**<br>
+
+* Performance limitations. Being in-memory jvm objects, RDDs involve overhead of Garbage Collection and Java Serialization which are expensive when data grows.
+
+**When to use RDDs**<br>
 
 * You want low-level transformation and actions and control on your dataset
 * Your data is unstructured, such as media streams or streams of text
-* You want to manipulate your data with functional programming constructs than domain specific expressions
-* You dont' care about imposing a schema, such as columnar format, while processing or accessing data attributes by name or column
+* You need to manipulate your data with functional programming constructs instead of domain specific expressions
+* You don't care about imposing a schema, such as columnar format, while processing or accessing data attributes by name or column
 * You can forgo some optimization and performance benefits available with DataFrames and Datasets for structured and semi-structured data
 * If you need end-to-end type safety or work a lot with types, which don't have built-in encoders, RDD API is a natural choice.
 * You may prefer RDD when order of execution is important (you can create your own planner rules with SQL, but it is much more effort) or you need low level control (like user defined Partitioners).
 * You need fine-grained control over the physical distribution of data (custom partitioning of data)
 
 ## DataFrames
+
+* DataFrame is an abstraction which gives a schema view of data. Which means it gives us a view of data as columns with column name and type info. We can think data in Dataframe like a table in a database
+* Like RDD, execution in Dataframe too is lazy triggered
+* Offers huge performance improvement over RDDs because of 2 powerful features:
+  * **Custom Memory Management (aka Project Tungsten)
+    * Data is stored in off-heap memory in binary format, which saves a lot of memory space
+    * There is no Garbage Collection overhead involved
+    * By knowing the schema of data in advance and storing efficiently in binary format expensive java Serialization is also avoided
+  * **Optimized Execution Plans (aka Catalyst Optimizer)
+    * Query plans are created for execution using Spark catalyst optimiser. 
+    * After an optimised execution plan is prepared going through some steps, the final execution happens internally on RDDs only but thats completely 
+      hidden from the users
+
+<img src="/ignacio-alorre/Spark/blob/master/_img/rdddfds/Spark-SQL-Optimization-2.jpg" alt="intr2" width="800"/>
+
+An example of optimisation with respect to the above picture, lets consider a query as below:
+
+```scala
+users.join(events, users("id") === events("uid"))
+     .filter(events("data") > "2015-01-01")
+```
+
+<img src="/ignacio-alorre/Spark/blob/master/_img/rdddfds/optimization3.png" alt="intr2" width="800"/>
+
 
 Like an RDD, a DataFrame is an immutable distributed collection of data. Unlike an RDD, data is organized into named columns, like a table in relational database. Designed to make large data sets processing even easier, DataFrame allows developers to impose a structure onto a distributed collection of data, allowing higher-level abstraction; it provides a domain specific language API to manipulate your distributed data.
 
@@ -92,3 +129,4 @@ As we examined the lessons we learned from early releases of Spark—how to simp
 
 * https://databricks.com/blog/2016/07/14/a-tale-of-three-apache-spark-apis-rdds-dataframes-and-datasets.html
 * https://github.com/databricks/Spark-The-Definitive-Guide
+* https://www.linkedin.com/pulse/apache-spark-rdd-vs-dataframe-dataset-chandan-prakash/
