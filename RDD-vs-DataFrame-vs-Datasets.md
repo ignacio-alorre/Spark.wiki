@@ -31,16 +31,16 @@ Dataframe came as a major performance improvement over RDD, but not without some
 * DataFrame is an abstraction which gives a schema view of data. Which means it gives us a view of data as columns with column name and type info. We can think data in Dataframe like a table in a database
 * Like RDD, execution in Dataframe too is lazy triggered
 * Offers huge performance improvement over RDDs because of 2 powerful features:
-  * **Custom Memory Management (aka Project Tungsten)
+  * **Custom Memory Management (aka Project Tungsten)**
     * Data is stored in off-heap memory in binary format, which saves a lot of memory space
     * There is no Garbage Collection overhead involved
     * By knowing the schema of data in advance and storing efficiently in binary format expensive java Serialization is also avoided
-  * **Optimized Execution Plans (aka Catalyst Optimizer)
+  * **Optimized Execution Plans (aka Catalyst Optimizer)**
     * Query plans are created for execution using Spark catalyst optimiser. 
     * After an optimised execution plan is prepared going through some steps, the final execution happens internally on RDDs only but thats completely 
       hidden from the users
 
-<img src="/ignacio-alorre/Spark/blob/master/_img/rdddfds/Spark-SQL-Optimization-2.jpg" alt="intr2" width="800"/>
+<br><img src="/ignacio-alorre/Spark/blob/master/_img/rdddfds/Spark-SQL-Optimization-2.jpg" alt="intr2" width="800"/>
 
 An example of optimisation with respect to the above picture, lets consider a query as below:
 
@@ -49,7 +49,7 @@ users.join(events, users("id") === events("uid"))
      .filter(events("data") > "2015-01-01")
 ```
 
-<img src="/ignacio-alorre/Spark/blob/master/_img/rdddfds/optimization3.png" alt="intr2" width="800"/>
+<img src="/ignacio-alorre/Spark/blob/master/_img/rdddfds/optimization3.png" alt="intr2" width="400"/>
 
 
 Like an RDD, a DataFrame is an immutable distributed collection of data. Unlike an RDD, data is organized into named columns, like a table in relational database. Designed to make large data sets processing even easier, DataFrame allows developers to impose a structure onto a distributed collection of data, allowing higher-level abstraction; it provides a domain specific language API to manipulate your distributed data.
