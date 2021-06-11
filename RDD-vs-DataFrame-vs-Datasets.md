@@ -9,7 +9,8 @@ Dataframe came as a major performance improvement over RDD, but not without some
 * It is the building block of Spark. No matter which abstraction Dataframe or Dataset we use, internally final computation is done on RDDs
 * RDD is lazily evaluated immutable parallel collection of objects, partitioned across nodes in your cluster, exposed with lambda functions
 * Best part of RDD is that it is simple. We can load any data from a source, convert them into RDD and store in memory to compute results. RDD can be easily cached if same set of data needs to be recomputed.
-* Offer transformations and actions
+* Offer transformations and actions on data
+* Can deal with almost any kind of data: unstructured, semi-structures and structured data. A lot of times data is not ready to be fit into a DataFrame (even JSON), then RDD can be used to do preprocessing on the data so that it can fit in a Dataframe
 
 **Disadvantages**<br>
 
@@ -49,16 +50,37 @@ users.join(events, users("id") === events("uid"))
      .filter(events("data") > "2015-01-01")
 ```
 
-<img src="/ignacio-alorre/Spark/blob/master/_img/rdddfds/optimization3.png" alt="intr2" width="400"/>
+<img src="/ignacio-alorre/Spark/blob/master/_img/rdddfds/optimization3.png" alt="intr2" width="600"/>
+
+**<u>Limitations</u>**<br>
+
+* Lack of Type Safety. Referring attributes by string names means no compile time safety. Things can fail at runtime. For example, if we try accessing a column not present in schema, we will get problems only at run time.
+
+* DataFrame API is very scala-centric, even when it does support Java. For example: when creating a DataFrame from an existing RDD of Java objects, Spark's Catalyst optimizer cannot infer the schema and assumes that any objects in the DataFrame implement the ```scala.Product``` interface. Scala ```case class``` works out the box because they implement this interface. 
 
 
+// TODO - check if this is required
 Like an RDD, a DataFrame is an immutable distributed collection of data. Unlike an RDD, data is organized into named columns, like a table in relational database. Designed to make large data sets processing even easier, DataFrame allows developers to impose a structure onto a distributed collection of data, allowing higher-level abstraction; it provides a domain specific language API to manipulate your distributed data.
 
 ## Datasets
 
-Dataset takes on two distinct APIs characteristics:
-* A strongly-typed API
-* An untyped API
+* It is an extension to Dataframe API, the lastest abstraction which tries to provide best of both RDD and Dataframe
+
+* Comes with OOPs style and developer friendly compile time safety like RDD as well as performance boosting features of Dataframe: Catalyst optimiser and custom memory managent.
+
+* **Encoders** is a new feature not present in Dataset. They act as interface between JVM objects and off-heap custom memory binary format data. Generate byte code to interact with off-heap data and provide on-demand access to individual attributes without having to de-serialize an entire object.
+
+* **case class** is used to define the structure of data schema in Dataset. Using case class, its very easy to work with dataset. Names of different attributes in case class is directly mapped to field names in Dataset. It gives feeling like working with RDD but actually underneath it works same as Dataframe
+
+* Dataframe is treated as Datasets of generic row objects: ```DataFrame = Dataset[Row]```. So we can always convert a data frame at any point of time into a dataset by calling 'as' method on Dataframe
+
+**<u>Limitations</u>**
+
+* Requires type casting to String: Querying the data from datasets currently requires us to specify the fields in the class as a string. Once we have queried the data, we are forced to cast column to the required data type. 
+* If we use map operation on Datasets, it will not use Catalyst optimizer.
+
+
+Important point: All these optimizations are possibel ebcause data is structured and Spark knows about the schema of data in advance. So it can apply all the powerful features like tungsten custom memory off-heap binary storage,catalyst optimiser and encoders to get the performance which was not possible if users would have been directly working on RDD
 
 **Benefits of Dataset APIs**
 
